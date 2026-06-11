@@ -175,6 +175,7 @@ def student_result(
         template_name="result.html",
         current_user=current_user,
         title="Student Result Sheet",
+        school_name="GOD KEEPS SECONDARY SCHOOL",
         description="Printable individual result sheet for a single student.",
     )
 

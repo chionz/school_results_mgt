@@ -3,19 +3,180 @@
 {% block extra_head %}
 <style>
     @media print {
+        @page {
+            size: A4 landscape;
+            margin: 8mm 10mm;
+        }
+
+        /* Hide everything that's not the result sheet */
         .app-sidebar,
         .page-header,
-        .toast-root {
+        .toast-root,
+        .result-toolbar,
+        .app-glow {
             display: none !important;
         }
 
-        .app-main,
-        .page-content,
-        .result-sheet {
-            margin: 0;
+        body {
+            background: white !important;
+            font-size: 11pt;
+            color: #111;
+        }
+
+        /* Flatten the app shell grid */
+        .app-shell {
+            display: block;
             padding: 0;
-            box-shadow: none;
-            background: white;
+            min-height: 0;
+            gap: 0;
+        }
+
+        .app-main {
+            display: block;
+            gap: 0;
+            overflow: visible;
+        }
+
+        .page-content {
+            display: block;
+            gap: 0;
+        }
+
+        /* Result sheet root */
+        .result-sheet {
+            padding: 0;
+            gap: 5pt;
+            box-shadow: none !important;
+            border: none !important;
+            background: white !important;
+            backdrop-filter: none !important;
+            border-radius: 0 !important;
+            font-size: 11pt;
+        }
+
+        /* Header: school name + position/average side by side, compact */
+        .result-sheet__header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10pt;
+            padding-bottom: 4pt;
+            border-bottom: 1.5pt solid #333;
+            margin-bottom: 1pt;
+        }
+
+        .result-sheet__header .panel-label {
+            display: none;
+        }
+
+        .result-sheet__header h2 {
+            font-size: 13pt;
+            margin: 0;
+            line-height: 1.2;
+        }
+
+        .result-sheet__header p {
+            font-size: 9pt;
+            margin: 1pt 0 0;
+            color: #555;
+        }
+
+        .result-summary-box {
+            display: flex;
+            flex-direction: row;
+            gap: 14pt;
+            padding: 4pt 8pt;
+            border-radius: 3pt;
+            background: #eee !important;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+            min-width: auto;
+            font-size: 10pt;
+        }
+
+        /* Student info: all 6 fields in a single row */
+        .result-meta-grid {
+            display: grid !important;
+            grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+            gap: 3pt;
+        }
+
+        .result-meta-grid > div {
+            padding: 3pt 5pt !important;
+            border-radius: 2pt !important;
+            border: 1pt solid #ccc !important;
+            background: #f7f7f7 !important;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        .result-meta-grid span {
+            font-size: 7.5pt !important;
+            margin-bottom: 1pt !important;
+            color: #666 !important;
+        }
+
+        .result-meta-grid strong {
+            font-size: 9.5pt !important;
+        }
+
+        /* Table: remove the scroll cap and all chrome */
+        .table-wrap {
+            max-height: none !important;
+            overflow: visible !important;
+            border: none !important;
+            border-radius: 0 !important;
+            background: transparent !important;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 10pt;
+        }
+
+        thead {
+            background: #ebebeb !important;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        th {
+            padding: 3pt 5pt !important;
+            border: 1pt solid #bbb !important;
+            font-size: 9pt;
+            text-align: left;
+        }
+
+        td {
+            padding: 2.5pt 5pt !important;
+            border: 1pt solid #ddd !important;
+        }
+
+        /* Footer: same compact treatment */
+        .result-footer {
+            display: grid !important;
+            grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+            gap: 3pt;
+        }
+
+        .result-footer > div {
+            padding: 3pt 5pt !important;
+            border-radius: 2pt !important;
+            border: 1pt solid #ccc !important;
+            background: #f7f7f7 !important;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        .result-footer span {
+            font-size: 7.5pt !important;
+            margin-bottom: 1pt !important;
+            color: #666 !important;
+        }
+
+        .result-footer strong {
+            font-size: 9.5pt !important;
         }
     }
 </style>
@@ -31,7 +192,7 @@
     <div class="result-sheet__header">
         <div>
             <p class="panel-label">School Result Sheet</p>
-            <h2 id="sheetSchoolName">Result Manager Demonstration School</h2>
+            <h2 id="sheetSchoolName">{{school_name}}</h2>
             <p id="sheetSubtitle">Individual student result sheet</p>
         </div>
         <div class="result-summary-box">
