@@ -401,6 +401,7 @@ th {
 
 .content-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
 }
 
 .content-grid--wide {
@@ -569,6 +570,7 @@ select:focus {
 
 .table-wrap {
     overflow: auto;
+    max-height: 520px;
     border: 1px solid var(--line-soft);
     border-radius: 20px;
     background: rgba(255, 255, 255, 0.56);
