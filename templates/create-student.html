@@ -50,6 +50,24 @@
     <article class="card">
         <div class="card-head">
             <div>
+                <p class="panel-label">Bulk import</p>
+                <h3>Upload from Excel</h3>
+                <p class="muted-copy">Upload a .xlsx file with a <strong>name</strong> column. A <strong>gender</strong> column is optional. Class numbers and admission numbers are assigned automatically.</p>
+            </div>
+        </div>
+        <form id="bulkUploadForm" class="form-grid form-grid--two">
+            <label style="grid-column: 1 / -1;">
+                Excel file (.xlsx)
+                <input id="bulkFile" type="file" accept=".xlsx,.xls" required>
+            </label>
+            <button type="submit" class="primary-button">Import students</button>
+        </form>
+        <div id="bulkResult" style="display:none; margin-top: 1rem;"></div>
+    </article>
+
+    <article class="card">
+        <div class="card-head">
+            <div>
                 <p class="panel-label">Register</p>
                 <h3>Students in {{ class_obj.name }}</h3>
                 <p class="muted-copy">This register powers score entry, rankings, and printable result sheets.</p>
@@ -88,6 +106,51 @@
 {% block scripts %}
 <script>
     const classId = {{ class_obj.id }};
+
+    document.getElementById("bulkUploadForm").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const fileInput = document.getElementById("bulkFile");
+        if (!fileInput.files.length) return;
+
+        const formData = new FormData();
+        formData.append("class_id", classId);
+        formData.append("file", fileInput.files[0]);
+
+        const resultBox = document.getElementById("bulkResult");
+        resultBox.style.display = "none";
+        resultBox.innerHTML = "";
+
+        try {
+            const data = await window.rms.request("/api/students/bulk-upload", {
+                method: "POST",
+                body: formData,
+            });
+
+            let html = `<p><strong>${data.total_created}</strong> student(s) imported`;
+            if (data.total_skipped > 0) {
+                html += `, <strong>${data.total_skipped}</strong> row(s) skipped`;
+            }
+            html += ".</p>";
+
+            if (data.skipped && data.skipped.length > 0) {
+                html += "<ul style='margin-top:0.5rem; font-size:0.875rem; color: var(--color-muted, #666);'>";
+                data.skipped.forEach(s => {
+                    html += `<li>Row ${s.row}: ${s.reason}</li>`;
+                });
+                html += "</ul>";
+            }
+
+            resultBox.innerHTML = html;
+            resultBox.style.display = "block";
+
+            window.rms.toast(`${data.total_created} student(s) imported.`);
+            if (data.total_created > 0) {
+                setTimeout(() => window.location.reload(), 1200);
+            }
+        } catch (error) {
+            window.rms.toast(error.message, "error");
+        }
+    });
 
     document.getElementById("studentForm").addEventListener("submit", async (event) => {
         event.preventDefault();

@@ -1,4 +1,5 @@
 from fastapi import HTTPException
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.models.students import Student
@@ -7,6 +8,52 @@ from app.services.classes import class_service
 
 
 class StudentService:
+    def _next_adm_base(self, db: Session) -> int:
+        rows = db.query(Student.admission_number).filter(Student.admission_number.like("ADM-%")).all()
+        max_num = 0
+        for (adm,) in rows:
+            try:
+                num = int(adm.split("-")[1])
+                if num > max_num:
+                    max_num = num
+            except (IndexError, ValueError):
+                pass
+        return max_num + 1
+
+    def bulk_upload(self, db: Session, class_id: int, names: list, genders: list):
+        class_service.get_by_id(db, class_id)
+        max_roll = db.query(func.max(Student.class_number)).filter(Student.class_id == class_id).scalar() or 0
+        adm_base = self._next_adm_base(db)
+
+        created = []
+        skipped = []
+
+        for i, name in enumerate(names):
+            name = name.strip() if name else ""
+            if len(name) < 2:
+                skipped.append({"row": i + 2, "reason": "Name too short or empty"})
+                continue
+
+            max_roll += 1
+            adm_number = f"ADM-{adm_base:04d}"
+            adm_base += 1
+            gender = genders[i] if i < len(genders) else None
+            gender = gender.strip() if gender else None
+
+            student = Student(
+                name=name,
+                class_id=class_id,
+                class_number=max_roll,
+                admission_number=adm_number,
+                gender=gender or None,
+            )
+            db.add(student)
+            db.flush()
+            created.append({"name": name, "class_number": max_roll, "admission_number": adm_number})
+
+        db.commit()
+        return {"created": created, "skipped": skipped, "total_created": len(created), "total_skipped": len(skipped)}
+
     def create(self, db: Session, schema: StudentCreateSchema):
         class_obj = class_service.get_by_id(db, schema.class_id)
         duplicate_roll = (
