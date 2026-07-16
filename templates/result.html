@@ -4,7 +4,7 @@
 <style>
     @media print {
         @page {
-            size: A4;
+            /* size: A4; */
             margin: 8mm 10mm;
         }
 
@@ -246,6 +246,14 @@
             <span>Teacher comment</span>
             <strong id="sheetComment">Promising performance. Keep improving.</strong>
         </div>
+        <div>
+            <span>G&C</span>
+            <strong id="sheetGComment">-</strong>
+        </div>
+        <div>
+            <span>School Principal Comment</span>
+            <strong id="sheetPrincipalComment">-</strong>
+        </div>
     </div>
 </section>
 {% endblock %}
@@ -293,7 +301,7 @@
                     <td>${subject.test3}</td>
                     <td>${subject.exam}</td>
                     <td><strong>${subject.total}</strong></td>
-                    <td>${subject.average}</td>
+                    <td>${subject.position}</td>
                     <td>${subject.grade}</td>
                     <td>${subject.remark}</td>
                 </tr>

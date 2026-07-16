@@ -1,6 +1,41 @@
 {% extends "base.html" %}
 
 {% block content %}
+<style>
+    .table-wrap {
+    overflow: auto;
+    max-width: 100%;
+}
+
+#scoreEntryTable {
+    border-collapse: separate;
+    border-spacing: 0;
+    min-width: max-content;
+}
+
+#scoreEntryTable th:first-child,
+#scoreEntryTable td:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 3;
+    background: #f6efe5;
+}
+
+#scoreEntryTable th:nth-child(2),
+#scoreEntryTable td:nth-child(2) {
+    position: sticky;
+    left: 90px; /* adjust to your class number column width */
+    z-index: 3;
+    background: #f6efe5;
+}
+
+#scoreEntryTable2 thead th {
+    position: sticky;
+    top: 0;
+    z-index: 4;
+}
+
+</style>
 <section class="content-grid content-grid--wide content-grid--top">
     <article class="card">
         <div class="card-head">

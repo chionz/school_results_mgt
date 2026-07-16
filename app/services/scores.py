@@ -138,6 +138,43 @@ class ScoreService:
 
         students_data = []
         totals = []
+
+        subject_positions = {}
+
+        for link in subject_links:
+            subject_scores = []
+
+            for student in students:
+                score = score_map.get((student.id, link.subject_id))
+
+                total = (
+                    (score.test1 if score else 0.0)
+                    + (score.test2 if score else 0.0)
+                    + (score.test3 if score else 0.0)
+                    + (score.exam if score else 0.0)
+                )
+
+                subject_scores.append({
+                    "student_id": student.id,
+                    "total": total
+                })
+
+            # Sort descending
+            subject_scores.sort(key=lambda x: x["total"], reverse=True)
+
+            positions = {}
+            current_position = 0
+            last_total = None
+
+            for idx, item in enumerate(subject_scores, start=1):
+                if item["total"] != last_total:
+                    current_position = idx
+
+                positions[item["student_id"]] = current_position
+                last_total = item["total"]
+
+            subject_positions[link.subject_id] = positions
+
         for student in students:
             subject_rows = []
             student_total = 0.0
@@ -165,6 +202,10 @@ class ScoreService:
                         "average": round(total / 4, 2),
                         "grade": self.grade_from_score(total),
                         "remark": self.remark_from_score(total),
+                        "position": subject_positions[link.subject_id].get(student.id),
+                        "positions": subject_positions.get(
+                            link.subject_id, {}
+                        ).get(student.id),
                     }
                 )
 
