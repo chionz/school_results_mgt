@@ -81,6 +81,7 @@
                         <th>Name</th>
                         <th>Admission no.</th>
                         <th>Gender</th>
+                        <th>Actions</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -90,10 +91,13 @@
                         <td>{{ student.name }}</td>
                         <td>{{ student.admission_number or "-" }}</td>
                         <td>{{ student.gender or "-" }}</td>
+                        <td>
+                            <button class="delete-student-btn" data-student-id="{{ student.id }}" data-student-name="{{ student.name }}">Delete</button>
+                        </td>
                     </tr>
                     {% else %}
                     <tr>
-                        <td colspan="4" class="empty-row">No students have been added yet.</td>
+                        <td colspan="5" class="empty-row">No students have been added yet.</td>
                     </tr>
                     {% endfor %}
                 </tbody>
@@ -170,6 +174,21 @@
         } catch (error) {
             window.rms.toast(error.message, "error");
         }
+    });
+
+    document.querySelectorAll(".delete-student-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+            const studentId = btn.dataset.studentId;
+            const studentName = btn.dataset.studentName;
+            if (!confirm(`Delete "${studentName}"? This will also remove their scores.`)) return;
+            try {
+                await window.rms.request(`/api/students/${studentId}`, { method: "DELETE" });
+                window.rms.toast("Student deleted.");
+                btn.closest("tr").remove();
+            } catch (error) {
+                window.rms.toast(error.message, "error");
+            }
+        });
     });
 </script>
 {% endblock %}

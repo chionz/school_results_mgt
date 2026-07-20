@@ -1,4 +1,4 @@
-from fastapi import HTTPException
+from fastapi import HTTPException, status
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
@@ -19,6 +19,17 @@ class StudentService:
             except (IndexError, ValueError):
                 pass
         return max_num + 1
+
+    def get_by_id(self, db: Session, student_id: int) -> Student:
+        student = db.query(Student).filter(Student.id == student_id).first()
+        if not student:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Student not found")
+        return student
+
+    def delete(self, db: Session, student_id: int):
+        student = self.get_by_id(db, student_id)
+        db.delete(student)
+        db.commit()
 
     def bulk_upload(self, db: Session, class_id: int, names: list, genders: list):
         class_service.get_by_id(db, class_id)

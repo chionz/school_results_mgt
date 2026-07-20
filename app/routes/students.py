@@ -83,6 +83,23 @@ async def bulk_upload_students(
     return student_service.bulk_upload(db=db, class_id=class_id, names=names, genders=genders)
 
 
+@studentrouter.delete("/{student_id}")
+def delete_student(
+    student_id: int,
+    db: Session = Depends(get_db),
+    current_user=Depends(get_current_user),
+):
+    student = student_service.get_by_id(db, student_id)
+    class_obj = class_service.get_by_id(db, student.class_id)
+    if not class_service.can_manage_students(current_user, class_obj):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only the assigned form teacher or an administrator can delete students",
+        )
+    student_service.delete(db=db, student_id=student_id)
+    return {"message": "Student deleted successfully"}
+
+
 @studentrouter.get("/class/{class_id}")
 def get_students_by_class(
     class_id: int,
