@@ -516,7 +516,7 @@
         </div>
         <div class="info-cell">
             <div class="info-label">No of Students</div>
-            <div class="info-value" id="sheetStudentCount">-</div>
+            <div class="info-value" id="sheetStudentCounts">35</div>
         </div>
     </div>
 
@@ -645,7 +645,7 @@
             document.getElementById("sheetMaxTotal").textContent = data.max_total;
             document.getElementById("sheetTotal").textContent = data.overall_total;
             document.getElementById("sheetSubjectCount").textContent = data.number_of_subjects;
-            document.getElementById("sheetStudentCount").textContent = `${data.student_count} in class`;
+            /*document.getElementById("sheetStudentCount").textContent = `${data.student_count} in class`;*/
             /*document.getElementById("sheetSubtitle").textContent = `${data.student_info.class_name} result sheet`;*/
 
             const commentEl = document.getElementById("sheetComment");
