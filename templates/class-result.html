@@ -41,6 +41,7 @@
             </div>
             <div class="stack-actions">
                 <a id="studentsLink" href="#" class="secondary-button">Manage students</a>
+                <a id="termSheetLink" href="#" class="secondary-button">Term Score Sheet</a>
                 {% if current_user.is_admin %}
                 <a id="subjectsLink" href="#" class="secondary-button">Manage subjects</a>
                 {% endif %}
@@ -85,6 +86,10 @@
     function renderClassResults(data) {
         document.getElementById("resultClassTitle").textContent = `${data.class_name} results`;
         document.getElementById("studentsLink").href = `/app/dashboard/add-student?class_id=${data.class_id}`;
+        const termSheetLink = document.getElementById("termSheetLink");
+        if (termSheetLink) {
+            termSheetLink.href = `/app/dashboard/term-score-sheet?class_id=${data.class_id}`;
+        }
         const subjectsLink = document.getElementById("subjectsLink");
         if (subjectsLink) {
             subjectsLink.href = `/app/dashboard/add-subject?class_id=${data.class_id}`;

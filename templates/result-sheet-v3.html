@@ -1,0 +1,636 @@
+{% extends "base.html" %}
+
+{% block extra_head %}
+<style>
+    @media print {
+        @page {
+            margin: 8mm 10mm;
+        }
+
+        .app-sidebar,
+        .page-header,
+        .toast-root,
+        .result-toolbar,
+        .app-glow {
+            display: none !important;
+        }
+
+        body {
+            background: white !important;
+            font-size: 10pt;
+            color: #111;
+        }
+
+        .app-shell {
+            display: block;
+            padding: 0;
+            min-height: 0;
+            gap: 0;
+        }
+
+        .app-main {
+            display: block;
+            gap: 0;
+            overflow: visible;
+        }
+
+        .page-content {
+            display: block;
+            gap: 0;
+        }
+
+        .result-sheet {
+            padding: 0;
+            gap: 3pt;
+            box-shadow: none !important;
+            border: none !important;
+            background: white !important;
+            backdrop-filter: none !important;
+            border-radius: 0 !important;
+            font-size: 10pt;
+        }
+
+        .sheet-header {
+            text-align: center;
+            border-bottom: 1.5pt solid #000;
+            padding-bottom: 4pt;
+            margin-bottom: 4pt;
+        }
+
+        .sheet-header h1 {
+            font-size: 13pt;
+            margin: 0 0 2pt;
+            letter-spacing: 0.5pt;
+            text-transform: uppercase;
+        }
+
+        .sheet-header .subtitle {
+            font-size: 9pt;
+            color: #333;
+            margin: 0;
+        }
+
+        .sheet-header .summary-line {
+            display: flex;
+            justify-content: center;
+            gap: 18pt;
+            margin-top: 3pt;
+            font-size: 9pt;
+            font-weight: 700;
+        }
+
+        .result-summary {
+            display: flex;
+            justify-content: center;
+            gap: 8pt;
+            margin-bottom: 4pt;
+        }
+
+        .result-summary .summary-pill {
+            padding: 3pt 8pt;
+            border-radius: 999pt;
+            background: #eee !important;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+            font-size: 8pt;
+            font-weight: 700;
+            color: #111;
+        }
+
+        .result-summary .summary-pill strong {
+            font-weight: 800;
+        }
+
+        .grade-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 8pt;
+        }
+
+        .grade-table th {
+            padding: 2pt 3pt;
+            border: 1pt solid #999;
+            font-size: 7pt;
+            text-transform: uppercase;
+            letter-spacing: 0.2pt;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        .grade-table td {
+            padding: 2pt 3pt;
+            border: 1pt solid #bbb;
+            text-align: center;
+            font-size: 8pt;
+            font-weight: 600;
+        }
+
+        .student-info {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 4pt;
+            margin-bottom: 4pt;
+        }
+
+        .student-info .info-cell {
+            border: 1pt solid #aaa;
+            padding: 2pt 4pt;
+            background: #fafafa;
+        }
+
+        .student-info .info-cell .info-label {
+            font-size: 7pt;
+            text-transform: uppercase;
+            letter-spacing: 0.2pt;
+            color: #555;
+            font-weight: 700;
+            margin-bottom: 1pt;
+        }
+
+        .student-info .info-cell .info-value {
+            font-size: 9pt;
+            font-weight: 600;
+            color: #111;
+        }
+
+        .table-wrap {
+            max-height: none !important;
+            overflow: visible !important;
+            border: none !important;
+            border-radius: 0 !important;
+            background: transparent !important;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 9pt;
+        }
+
+        thead tr {
+            background: #e0e0e0 !important;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        th {
+            padding: 2pt 3pt;
+            border: 1pt solid #999;
+            font-size: 7.5pt;
+            text-transform: uppercase;
+            letter-spacing: 0.2pt;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        td {
+            padding: 2pt 3pt;
+            border: 1pt solid #bbb;
+            text-align: center;
+            font-size: 9pt;
+        }
+
+        td:first-child {
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td strong {
+            font-weight: 800;
+        }
+
+        .sheet-footer {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 4pt;
+            margin-top: 4pt;
+            border-top: 1pt solid #000;
+            padding-top: 4pt;
+        }
+
+        .sheet-footer .footer-block {
+            border: 1pt solid #aaa;
+            padding: 3pt 4pt;
+            background: #fafafa;
+        }
+
+        .sheet-footer .footer-label {
+            font-size: 7pt;
+            text-transform: uppercase;
+            letter-spacing: 0.2pt;
+            color: #555;
+            font-weight: 700;
+            margin-bottom: 2pt;
+        }
+
+        .sheet-footer .footer-value {
+            font-size: 8.5pt;
+            font-weight: 600;
+            color: #111;
+            min-height: auto;
+        }
+
+        .sheet-footer .sig-row {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 4pt;
+            font-size: 8pt;
+            font-weight: 700;
+        }
+
+        .sheet-footer .sig-line {
+            border-bottom: 1pt solid #666;
+            min-width: 40pt;
+            display: inline-block;
+        }
+    }
+
+    .result-sheet {
+        display: grid;
+        gap: 14px;
+    }
+
+    .sheet-header {
+        text-align: center;
+        border-bottom: 2px solid var(--line-strong);
+        padding-bottom: 12px;
+    }
+
+    .sheet-header h1 {
+        font-size: 1.3rem;
+        margin: 0 0 4px;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+    }
+
+    .sheet-header .subtitle {
+        color: var(--text-soft);
+        margin: 0;
+    }
+
+    .sheet-header .summary-line {
+        display: flex;
+        justify-content: center;
+        gap: 20px;
+        margin-top: 10px;
+        font-weight: 800;
+        color: var(--text-strong);
+    }
+
+    .result-summary {
+        display: flex;
+        justify-content: center;
+        gap: 16px;
+        margin-bottom: 10px;
+    }
+
+    .result-summary .summary-pill {
+        padding: 8px 14px;
+        border-radius: 999px;
+        background: var(--accent-soft);
+        color: var(--accent-deep);
+        font-weight: 800;
+        font-size: 0.85rem;
+    }
+
+    .result-summary .summary-pill strong {
+        color: var(--text-strong);
+    }
+
+    .grade-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.78rem;
+    }
+
+    .grade-table th {
+        padding: 6px 8px;
+        border-bottom: 1px solid var(--line-strong);
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+        font-weight: 800;
+        text-align: center;
+    }
+
+    .grade-table td {
+        padding: 5px 8px;
+        border-bottom: 1px solid var(--line-soft);
+        text-align: center;
+        font-weight: 700;
+    }
+
+    .grade-table tr:last-child td {
+        border-bottom: none;
+    }
+
+    .student-info {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .student-info .info-cell {
+        padding: 12px 14px;
+        border-radius: 14px;
+        border: 1px solid var(--line-soft);
+        background: rgba(255, 255, 255, 0.58);
+    }
+
+    .student-info .info-label {
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        color: var(--text-soft);
+        font-weight: 700;
+        margin-bottom: 3px;
+    }
+
+    .student-info .info-value {
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: var(--text-strong);
+    }
+
+    .table-wrap {
+        border-radius: 14px;
+        border: 1px solid var(--line-soft);
+        overflow: auto;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.85rem;
+    }
+
+    thead tr {
+        background: var(--accent-soft);
+    }
+
+    th {
+        padding: 8px 10px;
+        border-bottom: 1px solid var(--line-strong);
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        font-weight: 800;
+        text-align: center;
+        white-space: nowrap;
+    }
+
+    td {
+        padding: 6px 10px;
+        border-bottom: 1px solid var(--line-soft);
+        text-align: center;
+    }
+
+    td:first-child {
+        text-align: left;
+        font-weight: 700;
+    }
+
+    td strong {
+        font-weight: 800;
+    }
+
+    .sheet-footer {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 10px;
+        border-top: 2px solid var(--line-strong);
+        padding-top: 12px;
+    }
+
+    .sheet-footer .footer-block {
+        padding: 12px 14px;
+        border-radius: 14px;
+        border: 1px solid var(--line-soft);
+        background: rgba(255, 255, 255, 0.58);
+    }
+
+    .sheet-footer .footer-label {
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        color: var(--text-soft);
+        font-weight: 700;
+        margin-bottom: 3px;
+    }
+
+    .sheet-footer .footer-value {
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: var(--text-strong);
+        min-height: 18px;
+    }
+
+    .sheet-footer .sig-row {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 16px;
+        font-size: 0.8rem;
+        font-weight: 800;
+        color: var(--text-strong);
+    }
+
+    .sheet-footer .sig-line {
+        border-bottom: 1.5px solid var(--text-strong);
+        min-width: 70px;
+        display: inline-block;
+    }
+
+    @media (max-width: 980px) {
+        .student-info,
+        .sheet-footer {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="result-toolbar">
+    <a href="/app/dashboard/classes/result" class="secondary-button">Back to class results</a>
+    <button type="button" class="primary-button" onclick="window.print()">Print result sheet</button>
+</section>
+
+<section class="result-sheet">
+    <div class="sheet-header">
+        <h1 id="sheetSchoolName">{{school_name}}</h1>
+        <p class="subtitle" id="sheetSubtitle">Nsukka Street Abakaliki</p>
+    </div>
+
+    <div class="student-info">
+        <div class="info-cell">
+            <div class="info-label">Name</div>
+            <div class="info-value" id="sheetName">-</div>
+        </div>
+        <div class="info-cell">
+            <div class="info-label">Gender</div>
+            <div class="info-value" id="sheetGender">-</div>
+        </div>
+        <div class="info-cell">
+            <div class="info-label">Class</div>
+            <div class="info-value" id="sheetClass">-</div>
+        </div>
+        <div class="info-cell" style="display: none;">
+            <div class="info-label">Class Number</div>
+            <div class="info-value" id="sheetClassNumber">-</div>
+        </div>
+        <div class="info-cell" style="display:none;">
+            <div class="info-label">Admission Number</div>
+            <div class="info-value" id="sheetAdmission">-</div>
+        </div>
+        <div class="info-cell">
+            <div class="info-label">Session</div>
+            <div class="info-value" id="sheetSession">2025/2026</div>
+        </div>
+        <div class="info-cell">
+            <div class="info-label">Term</div>
+            <div class="info-value" id="sheetTerm">3rd</div>
+        </div>
+        <div class="info-cell">
+            <div class="info-label">Student Count</div>
+            <div class="info-value" id="sheetStudentCount">-</div>
+        </div>
+    </div>
+
+    <div class="result-summary">
+        <span class="summary-pill">Position: <strong id="sheetPosition">-</strong></span>
+        <span class="summary-pill">Average: <strong id="sheetAverage">-</strong></span>
+        <span class="summary-pill">Total: <strong id="sheetTotal">-</strong> out of <strong id="sheetMaxTotal">-</strong></span>
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Subject</th>
+                    <th>Test 1</th>
+                    <th>Test 2</th>
+                    <th>Test 3</th>
+                    <th>Exam</th>
+                    <th>Total</th>
+                    <th>Position</th>
+                    <th>Grade</th>
+                    <th>Remark</th>
+                </tr>
+            </thead>
+            <tbody id="sheetBody">
+                <tr>
+                    <td colspan="9" class="empty-row">Loading result sheet...</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="sheet-footer">
+        <div class="footer-block">
+            <div class="footer-label">Grading Scale</div>
+            <table class="grade-table">
+                <thead>
+                    <tr>
+                        <th>Grade</th>
+                        <th>Min</th>
+                        <th>Max</th>
+                        <th>Remark</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td>A</td><td>75</td><td>100</td><td>Excellent</td></tr>
+                    <tr><td>B</td><td>65</td><td>74</td><td>Very Good</td></tr>
+                    <tr><td>C</td><td>55</td><td>64</td><td>Good</td></tr>
+                    <tr><td>D</td><td>45</td><td>54</td><td>Fair</td></tr>
+                    <tr><td>E</td><td>40</td><td>44</td><td>Pass</td></tr>
+                    <tr><td>F</td><td>0</td><td>39</td><td>Needs Support</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="footer-block">
+            <div class="footer-label">Form Teacher</div>
+            <div class="footer-value" id="sheetTeacher">Not assigned</div>
+            <div class="footer-value" id="sheetComment" style="margin-top:4pt; font-style:italic; font-weight:500;"></div>
+        </div>
+        <div class="footer-block" style="display: grid;">
+            <div class="footer-label">Guidance & Counseling</div>
+            <div class="footer-value" style="min-height: 0px;" id="sheetGComment"></div>
+            <div class="sig-row">
+                <span>Date: <span class="sig-line"></span></span>
+                <span>Signature: <span class="sig-line"></span></span>
+            </div>
+        </div>
+        <div class="footer-block" style="display: grid;">
+            <div class="footer-label">Principal Comment</div>
+            <div class="footer-value" style="min-height: 0px;" id="sheetPrincipalComment"></div>
+            <div class="sig-row">
+                <span>Date: <span class="sig-line"></span></span>
+                <span>Signature: <span class="sig-line"></span></span>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const params = new URLSearchParams(window.location.search);
+    const studentId = params.get("student_id");
+    const escapeHtml = window.rms.escapeHtml;
+
+    function buildComment(averageScore) {
+        if (averageScore >= 75) return "Outstanding work. Keep the momentum steady.";
+        if (averageScore >= 65) return "Very strong performance. Keep pushing.";
+        if (averageScore >= 55) return "Good progress. There is room to climb higher.";
+        if (averageScore >= 45) return "Fair result. A stronger finish can lift the next term.";
+        return "Needs support and close follow-up next term.";
+    }
+
+    async function loadStudentResultSheet() {
+        if (!studentId) {
+            document.getElementById("sheetBody").innerHTML = '<tr><td colspan="9" class="empty-row">No student selected.</td></tr>';
+            return;
+        }
+
+        try {
+            const data = await window.rms.request(`/api/scores/student-result/${studentId}`);
+            document.getElementById("sheetName").textContent = data.student_info.name;
+            document.getElementById("sheetClass").textContent = data.student_info.class_name;
+            document.getElementById("sheetClassNumber").textContent = data.student_info.class_number;
+            document.getElementById("sheetAdmission").textContent = data.student_info.admission_number || "-";
+            document.getElementById("sheetGender").textContent = data.student_info.gender || "-";
+            document.getElementById("sheetTeacher").textContent = data.form_teacher_name || "Not assigned";
+            document.getElementById("sheetPosition").textContent = data.position || "-";
+            document.getElementById("sheetAverage").textContent = data.overall_average;
+            document.getElementById("sheetTotal").textContent = data.overall_total;
+            document.getElementById("sheetMaxTotal").textContent = data.max_total;
+            document.getElementById("sheetSubjectCount").textContent = data.number_of_subjects;
+            document.getElementById("sheetStudentCount").textContent = `${data.student_count} in class`;
+            document.getElementById("sheetSubtitle").textContent = `${data.student_info.class_name} result sheet`;
+
+            const commentEl = document.getElementById("sheetComment");
+            if (commentEl) {
+                commentEl.textContent = buildComment(Number(data.overall_average));
+            }
+
+            document.getElementById("sheetBody").innerHTML = data.subjects.map((subject) => `
+                <tr>
+                    <td>${escapeHtml(subject.subject_name)}</td>
+                    <td>${subject.test1}</td>
+                    <td>${subject.test2}</td>
+                    <td>${subject.test3}</td>
+                    <td>${subject.exam}</td>
+                    <td><strong>${subject.total}</strong></td>
+                    <td>${subject.position}</td>
+                    <td>${subject.grade}</td>
+                    <td>${subject.remark}</td>
+                </tr>
+            `).join("");
+        } catch (error) {
+            document.getElementById("sheetBody").innerHTML = `<tr><td colspan="9" class="empty-row">${escapeHtml(error.message)}</td></tr>`;
+        }
+    }
+
+    loadStudentResultSheet();
+</script>
+{% endblock %}

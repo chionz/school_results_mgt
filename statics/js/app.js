@@ -179,6 +179,15 @@
         escapeHtml,
         request,
         toast,
+        toOrdinal(n) {
+            if (n == null || n === "-") return "-";
+            const num = parseInt(n, 10);
+            if (Number.isNaN(num)) return "-";
+            const s = ["th", "st", "nd", "rd"];
+            const v = num % 100;
+            if (v >= 11 && v <= 13) return `${num}th`;
+            return `${num}${s[num % 10] || "th"}`;
+        },
     };
 
     document.addEventListener("DOMContentLoaded", () => {

@@ -13,31 +13,27 @@ from app.services.classes import class_service
 class ScoreService:
     @staticmethod
     def grade_from_score(score: float) -> str:
-        if score >= 75:
+        if score >= 70:
             return "A"
-        if score >= 65:
+        if score >= 60:
             return "B"
-        if score >= 55:
+        if score >= 50:
             return "C"
-        if score >= 45:
-            return "D"
         if score >= 40:
-            return "E"
+            return "D"
         return "F"
 
     @staticmethod
     def remark_from_score(score: float) -> str:
-        if score >= 75:
+        if score >= 70:
             return "Excellent"
-        if score >= 65:
+        if score >= 60:
             return "Very Good"
-        if score >= 55:
+        if score >= 50:
             return "Good"
-        if score >= 45:
-            return "Fair"
         if score >= 40:
             return "Pass"
-        return "Needs Support"
+        return "Failed"
 
     def _get_class_subjects(self, db: Session, class_id: int):
         return (
@@ -320,6 +316,7 @@ class ScoreService:
             "number_of_subjects": len(student_result["subjects"]),
             "overall_total": student_result["total"],
             "overall_average": student_result["average"],
+            "max_total": len(student_result["subjects"]) * 100,
             "position": student_result["position"],
             "form_teacher_name": class_data["form_teacher_name"],
             "student_count": class_data["student_count"],

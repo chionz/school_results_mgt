@@ -17,6 +17,7 @@ def build_navigation(request_path: str, current_user):
         {"href": "/app/dashboard/", "label": "Overview"},
         {"href": "/app/dashboard/classes", "label": "Classes"},
         {"href": "/app/dashboard/score-entry", "label": "Score Entry"},
+        {"href": "/app/dashboard/term-score-sheet", "label": "Term Score Sheet"},
         {"href": "/app/dashboard/classes/result", "label": "Class Results"},
     ]
     if current_user.is_admin:
@@ -197,6 +198,22 @@ def student_result_v2(
         description="Printable individual result sheet for a single student.",
     )
 
+@viewrouter.get("/student-result-v3", response_class=HTMLResponse)
+def student_result_v3(
+    request: Request,
+    current_user=Depends(get_current_user_optional),
+):
+    redirect = require_dashboard_user(current_user)
+    if redirect:
+        return redirect
+    return render_page(
+        request=request,
+        template_name="result-sheet-v3.html",
+        current_user=current_user,
+        title="Student Result Sheet v3",
+        school_name="GOD KEEPS SECONDARY SCHOOL",
+        description="Printable individual result sheet for a single student.",
+    )
 
 @viewrouter.get("/add-subject", response_class=HTMLResponse)
 def add_subject(
@@ -276,4 +293,34 @@ def score_entry(
         title="Score Entry",
         description="Enter scores only for the subjects assigned to you, with totals calculated instantly.",
         classes=[class_service.serialize_class(cls) for cls in classes],
+    )
+
+
+@viewrouter.get("/term-score-sheet", response_class=HTMLResponse)
+def term_score_sheet(
+    request: Request,
+    db: Session = Depends(get_db),
+    current_user=Depends(get_current_user_optional),
+):
+    redirect = require_dashboard_user(current_user)
+    if redirect:
+        return redirect
+
+    class_id = request.query_params.get("class_id")
+    classes = class_service.fetch_all(db=db, current_user=current_user)
+    selected_class = None
+    if class_id:
+        class_obj = class_service.get_by_id(db, int(class_id))
+        if class_service.can_view_class_results(current_user, class_obj):
+            selected_class = class_obj
+
+    return render_page(
+        request=request,
+        template_name="term-score-sheet.html",
+        current_user=current_user,
+        title="Term Score Sheet",
+        school_name="GOD KEEPS SECONDARY SCHOOL",
+        description="Printable termly score sheet for the selected class.",
+        classes=[class_service.serialize_class(cls) for cls in classes],
+        selected_class=selected_class,
     )

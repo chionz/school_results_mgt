@@ -211,7 +211,18 @@
 
 <section class="result-sheet">
     <div class="result-sheet__header">
-        <div>
+        <div style="display: grid; grid-template-columns: 7fr 3fr; ">
+    <div class="sheet-header">
+        <h1 id="sheetSchoolName">{{school_name}}</h1>
+        <p class="subtitle" id="sheetSubtitle" style="display: none;">Individual student result sheet</p>
+
+    </div>
+    <div class="info-cell">
+                <div class="info-label">Student Count</div>
+                <div class="info-value" id="sheetStudentCount">44 in class</div>
+            </div>
+    </div>
+        <!--<div>
             <p class="panel-label">School Result Sheet</p>
             <h2 id="sheetSchoolName">{{school_name}}</h2>
             <p id="sheetSubtitle">Individual student result sheet</p>
@@ -220,7 +231,7 @@
             <span id="sheetPosition">Position: -</span>
             <span id="sheetAverage">Average: -</span>
         </div>
-    </div>
+    </div> -->
 
     <div class="result-meta-grid">
         <div><span>Name</span><strong id="sheetName">-</strong></div>
@@ -344,7 +355,7 @@
             document.getElementById("sheetAdmission").textContent = data.student_info.admission_number || "-";
             document.getElementById("sheetGender").textContent = data.student_info.gender || "-";
             document.getElementById("sheetTeacher").textContent = data.form_teacher_name || "Not assigned";
-            document.getElementById("sheetPosition").textContent = `Position: ${data.position || "-"}`;
+            document.getElementById("sheetPosition").textContent = `Position: ${window.rms.toOrdinal(data.position)}`;
             document.getElementById("sheetAverage").textContent = `Average: ${data.overall_average}`;
             document.getElementById("sheetTotal").textContent = data.overall_total;
             document.getElementById("sheetSubjectCount").textContent = data.number_of_subjects;
@@ -359,7 +370,7 @@
                     <td>${subject.test3}</td>
                     <td>${subject.exam}</td>
                     <td><strong>${subject.total}</strong></td>
-                    <td>${subject.position}</td>
+                    <td>${window.rms.toOrdinal(subject.position)}</td>
                     <td>${subject.grade}</td>
                     <td>${subject.remark}</td>
                 </tr>

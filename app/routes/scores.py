@@ -57,3 +57,13 @@ def get_student_result_legacy(
 ):
     result = score_service.get_student_score(db=db, student_id=student_id, current_user=current_user)
     return result
+
+
+@scoresrouter.get("/term-sheet/{class_id}")
+def get_term_sheet(
+    class_id: int,
+    db: Session = Depends(get_db),
+    current_user=Depends(get_current_user),
+):
+    result = score_service.get_class_results(db=db, class_id=class_id, current_user=current_user)
+    return result
