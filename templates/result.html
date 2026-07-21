@@ -156,7 +156,7 @@
         /* Footer: same compact treatment */
         .result-footer {
             display: grid !important;
-            grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+            grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
             gap: 3pt;
         }
 
@@ -179,7 +179,27 @@
             font-size: 9.5pt !important;
         }
     }
-</style>
+
+    .teacher-section{
+            font-size:14px;
+            display: grid;
+        }
+
+        .info-row{
+            display:flex;
+            align-items:center;
+        }
+
+        .label{
+            min-width:80px;
+            font-weight:600;
+        }
+
+        .signatures{
+            justify-content:space-between;
+            margin-top:10px;
+        }
+    </style>
 {% endblock %}
 
 {% block content %}
@@ -203,11 +223,12 @@
 
     <div class="result-meta-grid">
         <div><span>Name</span><strong id="sheetName">-</strong></div>
+        <div><span>Gender</span><strong id="sheetGender">-</strong></div>
         <div><span>Class</span><strong id="sheetClass">-</strong></div>
         <div><span>Class number</span><strong id="sheetClassNumber">-</strong></div>
-        <div><span>Admission number</span><strong id="sheetAdmission">-</strong></div>
-        <div><span>Gender</span><strong id="sheetGender">-</strong></div>
-        <div><span>Form teacher</span><strong id="sheetTeacher">-</strong></div>
+        <div style="display: none;"><span>Admission number</span><strong id="sheetAdmission">-</strong></div>
+        <div><span>Session</span><strong id="sheetSession">2025/2026</strong></div>
+        <div><span>Term</span><strong id="sheetTerm">3rd</strong></div>
     </div>
 
     <div class="table-wrap">
@@ -234,25 +255,61 @@
     </div>
 
     <div class="result-footer">
-        <div>
-            <span>Overall total</span>
-            <strong id="sheetTotal">-</strong>
+        <div class="teacher-section">
+            <div class="info-row">
+                <span class="label">Total Subjects:</span>
+                <strong id="sheetSubjectCount">-</strong>
+            </div>
+            <div class="info-row">
+                <span class="label">Student total:</span>
+                <strong id="sheetTotal">-</strong>
+            </div>
         </div>
-        <div>
-            <span>Subjects offered</span>
-            <strong id="sheetSubjectCount">-</strong>
+        <div class="teacher-section">
+            <div class="info-row">
+                <span class="label">Form Teacher:</span>
+                <strong id="sheetTeacher">Mr. John Doe</strong>
+            </div>
+            <div class="info-row">
+                <span class="label">Comment:</span>
+                <strong id="sheetComment">
+                    Promising performance. Keep improving.
+                </strong>
+            </div>
+            <div class="info-row signatures">
+                <span><strong>Date:</strong> __/__/__</span>
+                <span><strong>Signature:</strong> _____________</span>
+            </div>
         </div>
-        <div>
-            <span>Teacher comment</span>
-            <strong id="sheetComment">Promising performance. Keep improving.</strong>
+        <div class="teacher-section">
+            <div class="info-row">
+                <span class="label">Guidance & Counseling:</span>
+                <strong id="sheetGComment"></strong>
+            </div>
+            <div class="info-row">
+                <span class="label">Comment:</span>
+                <strong id="sheetGCComment">
+                </strong>
+            </div>
+            <div class="info-row signatures">
+                <span><strong>Date:</strong> __/__/__</span>
+                <span><strong>Signature:</strong> _____________</span>
+            </div>
         </div>
-        <div>
-            <span>G&C</span>
-            <strong id="sheetGComment">-</strong>
-        </div>
-        <div>
-            <span>School Principal Comment</span>
-            <strong id="sheetPrincipalComment">-</strong>
+        <div class="teacher-section">
+            <div class="info-row">
+                <span class="label">Principal Comment:</span>
+                <strong id="sheetPrincipalComment"></strong>
+            </div>
+            <div class="info-row">
+                <span class="label">Comment:</span>
+                <strong id="sheetPrincipalGCComment">
+                </strong>
+            </div>
+            <div class="info-row signatures">
+                <span><strong>Date:</strong> __/__/__</span>
+                <span><strong>Signature:</strong> _____________</span>
+            </div>
         </div>
     </div>
 </section>
