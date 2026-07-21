@@ -110,7 +110,7 @@
                 <td><strong>${student.total}</strong></td>
                 <td>${student.average}</td>
                 <td>${student.position || "-"}</td>
-                <td><a class="chip-link" href="/app/dashboard/student-result?student_id=${student.id}">Print sheet</a></td>
+                <td><a class="chip-link" href="/app/dashboard/student-result?student_id=${student.id}">Print sheet</a> <a class="chip-link" href="/app/dashboard/student-result-v2?student_id=${student.id}">Print sheet (v2)</a></td>
             </tr>
         `).join("");
 

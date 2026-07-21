@@ -180,6 +180,24 @@ def student_result(
     )
 
 
+@viewrouter.get("/student-result-v2", response_class=HTMLResponse)
+def student_result_v2(
+    request: Request,
+    current_user=Depends(get_current_user_optional),
+):
+    redirect = require_dashboard_user(current_user)
+    if redirect:
+        return redirect
+    return render_page(
+        request=request,
+        template_name="result-sheet-v2.html",
+        current_user=current_user,
+        title="Student Result Sheet v2",
+        school_name="GOD KEEPS SECONDARY SCHOOL",
+        description="Printable individual result sheet for a single student.",
+    )
+
+
 @viewrouter.get("/add-subject", response_class=HTMLResponse)
 def add_subject(
     request: Request,

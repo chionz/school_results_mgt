@@ -205,6 +205,7 @@
 {% block content %}
 <section class="result-toolbar">
     <a href="/app/dashboard/classes/result" class="secondary-button">Back to class results</a>
+    <a href="/app/dashboard/student-result-v2?student_id={{ request.query_params.get('student_id') }}" class="secondary-button">Try v2</a>
     <button type="button" class="primary-button" onclick="window.print()">Print result sheet</button>
 </section>
 
