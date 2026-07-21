@@ -233,7 +233,7 @@
 
     .student-info {
         display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-columns: repeat(6, minmax(0, 1fr));
         gap: 10px;
     }
 
@@ -443,17 +443,17 @@
             <div class="footer-value" id="sheetTeacher">Not assigned</div>
             <div class="footer-value" id="sheetComment" style="margin-top:4pt; font-style:italic; font-weight:500;"></div>
         </div>
-        <div class="footer-block">
+        <div class="footer-block" style="display: grid;">
             <div class="footer-label">Guidance & Counseling</div>
-            <div class="footer-value" id="sheetGComment"></div>
+            <div class="footer-value" style="min-height: 0px;" id="sheetGComment"></div>
             <div class="sig-row">
                 <span>Date: <span class="sig-line"></span></span>
                 <span>Signature: <span class="sig-line"></span></span>
             </div>
         </div>
-        <div class="footer-block">
+        <div class="footer-block" style="display: grid;" >
             <div class="footer-label">Principal Comment</div>
-            <div class="footer-value" id="sheetPrincipalComment"></div>
+            <div class="footer-value" style="min-height: 0px;" id="sheetPrincipalComment"></div>
             <div class="sig-row">
                 <span>Date: <span class="sig-line"></span></span>
                 <span>Signature: <span class="sig-line"></span></span>
