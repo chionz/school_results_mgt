@@ -232,6 +232,8 @@ class ScoreService:
         for student in students_data:
             student["position"] = position_map.get(student["id"])
 
+        students_data.sort(key=lambda item: item["position"] or 0)
+
         return {
             "class_id": class_obj.id,
             "class_name": class_obj.name,
