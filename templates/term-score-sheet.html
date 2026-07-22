@@ -134,6 +134,14 @@
             print-color-adjust: exact;
         }
 
+        .grand-total-cell {
+            font-weight: 800;
+            border-left: 2pt solid #333 !important;
+            background: #f0f0f0 !important;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
         .sheet-footer {
             margin-top: 6pt;
             border-top: 1pt solid #000;
@@ -247,6 +255,13 @@
     .pos-cell {
         font-weight: 800;
         border-right: 2px solid var(--line-strong);
+        background: var(--accent-soft);
+        color: var(--accent-deep);
+    }
+
+    .grand-total-cell {
+        font-weight: 800;
+        border-left: 2px solid var(--line-strong);
         background: var(--accent-soft);
         color: var(--accent-deep);
     }
@@ -390,9 +405,9 @@
             data.subjects.forEach((subject) => {
                 head += `<th colspan="5">${escapeHtml(subject.name)}</th>`;
             });
-            head += '</tr><tr>';
+            head += '<th rowspan="2" class="grand-total-cell">Grand Total</th><th rowspan="2">Overall Avg</th><th rowspan="2" class="pos-cell">Overall Pos</th></tr><tr>';
             data.subjects.forEach(() => {
-                head += '<th>T</th><th>Exam</th><th>Total</th><th>Avg</th><th>Pos</th>';
+                head += '<th>T</th><th>Exam</th><th>Total</th><th>Avg</th><th class="pos-cell">Pos</th>';
             });
             head += '</tr>';
             document.getElementById("sheetHead").innerHTML = head;
@@ -404,7 +419,7 @@
                         <td>${testTotal}</td>
                         <td>${subject.exam}</td>
                         <td><strong>${subject.total}</strong></td>
-                        <td>${subject.average}</td>
+                        <td>${student.average}</td>
                         <td class="pos-cell">${window.rms.toOrdinal(subject.position)}</td>
                     `;
                 }).join("");
@@ -414,6 +429,9 @@
                         <td><strong>${student.class_number}</strong></td>
                         <td>${escapeHtml(student.name)}</td>
                         ${subjectCells}
+                        <td class="grand-total-cell"><strong>${student.total}</strong></td>
+                        <td>${student.average}</td>
+                        <td class="pos-cell">${window.rms.toOrdinal(student.position)}</td>
                     </tr>
                 `;
             }).join("");
