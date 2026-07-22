@@ -5,14 +5,14 @@
     @media print {
         @page {
             margin: 8mm 10mm;
-            size: A4 landscape;
         }
 
         .app-sidebar,
         .page-header,
         .toast-root,
         .result-toolbar,
-        .app-glow {
+        .app-glow,
+        #classSelector {
             display: none !important;
         }
 
@@ -403,11 +403,11 @@
 
             let head = '<tr><th rowspan="2">Class no.</th><th rowspan="2">Student</th>';
             data.subjects.forEach((subject) => {
-                head += `<th colspan="5">${escapeHtml(subject.name)}</th>`;
+                head += `<th colspan="6">${escapeHtml(subject.name)}</th>`;
             });
             head += '<th rowspan="2" class="grand-total-cell">Grand Total</th><th rowspan="2">Overall Avg</th><th rowspan="2" class="pos-cell">Overall Pos</th></tr><tr>';
             data.subjects.forEach(() => {
-                head += '<th>T</th><th>Exam</th><th>Total</th><th>Avg</th><th class="pos-cell">Pos</th>';
+                head += '<th>T</th><th>Exam</th><th>Total</th><th>Grade</th><th>Avg</th><th class="pos-cell">Pos</th>';
             });
             head += '</tr>';
             document.getElementById("sheetHead").innerHTML = head;
@@ -419,6 +419,7 @@
                         <td>${testTotal}</td>
                         <td>${subject.exam}</td>
                         <td><strong>${subject.total}</strong></td>
+                        <td>${subject.grade}</td>
                         <td>${student.average}</td>
                         <td class="pos-cell">${window.rms.toOrdinal(subject.position)}</td>
                     `;
