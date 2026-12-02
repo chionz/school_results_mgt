@@ -1,4 +1,4 @@
-from typing import Optional
+from typing import Optional, List
 
 from pydantic import BaseModel, Field
 
@@ -11,4 +11,10 @@ class addSubjectSchema(BaseModel):
 class subjectClassSchema(BaseModel):
     class_id: int
     subject_id: int
+    teacher_id: Optional[int] = None
+
+
+class bulkAssignSchema(BaseModel):
+    class_id: int
+    subject_ids: List[int]
     teacher_id: Optional[int] = None

@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.schemas.subjects import addSubjectSchema, subjectClassSchema
+from app.schemas.subjects import addSubjectSchema, subjectClassSchema, bulkAssignSchema
 from app.security import get_current_user, require_admin
 from app.services.subjects import subject_service
 
@@ -27,6 +27,16 @@ def add_subject_to_class(
 ):
     add = subject_service.add_subject_to_class(db=db, schema=schema)
     return subject_service.serialize_assignment(add)
+
+
+@subjectrouter.post("/class_subjects/bulk")
+def bulk_assign_subjects_to_class(
+    schema: bulkAssignSchema,
+    db: Session = Depends(get_db),
+    current_user=Depends(require_admin),
+):
+    results = subject_service.bulk_assign_subjects_to_class(db=db, schema=schema)
+    return {"assigned": results}
 
 
 @subjectrouter.get("/class_subjects/{class_id}")

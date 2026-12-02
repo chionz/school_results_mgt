@@ -2,7 +2,7 @@ from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
 from app.models.subjects import ClassSubject, Subject
-from app.schemas.subjects import addSubjectSchema, subjectClassSchema
+from app.schemas.subjects import addSubjectSchema, subjectClassSchema, bulkAssignSchema
 from app.services.classes import class_service
 from app.services.users import user_service
 
@@ -54,6 +54,45 @@ class SubjectService:
         db.commit()
         db.refresh(add_subject)
         return add_subject
+
+    def bulk_assign_subjects_to_class(self, db: Session, schema: bulkAssignSchema):
+        class_service.get_by_id(db, schema.class_id)
+
+        if schema.teacher_id is not None:
+            user_service.get_teacher(db, schema.teacher_id)
+
+        subjects = db.query(Subject).filter(Subject.id.in_(schema.subject_ids)).all()
+        found_ids = {s.id for s in subjects}
+        missing = [sid for sid in schema.subject_ids if sid not in found_ids]
+        if missing:
+            raise HTTPException(status_code=404, detail=f"Subjects not found: {missing}")
+
+        existing = (
+            db.query(ClassSubject)
+            .filter(ClassSubject.class_id == schema.class_id, ClassSubject.subject_id.in_(schema.subject_ids))
+            .all()
+        )
+        existing_map = {e.subject_id: e for e in existing}
+
+        results = []
+        for subject_id in schema.subject_ids:
+            if subject_id in existing_map:
+                existing_map[subject_id].teacher_id = schema.teacher_id
+                db.add(existing_map[subject_id])
+                results.append(existing_map[subject_id])
+            else:
+                new_link = ClassSubject(
+                    class_id=schema.class_id,
+                    subject_id=subject_id,
+                    teacher_id=schema.teacher_id,
+                )
+                db.add(new_link)
+                results.append(new_link)
+
+        db.commit()
+        for r in results:
+            db.refresh(r)
+        return [self.serialize_assignment(r) for r in results]
 
     def get_subjects_linked_to_class(self, db: Session, class_id: int):
         links = (
