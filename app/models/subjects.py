@@ -8,6 +8,7 @@ class Subject(BaseTableModel):
     __tablename__ = "subjects"
 
     name = Column(String, unique=True, nullable=False)
+    subject_type = Column(String, nullable=False, default="core", server_default="core")
 
     class_subjects = relationship("ClassSubject", back_populates="subject", cascade="all, delete-orphan")
     scores = relationship("Score", back_populates="subject")

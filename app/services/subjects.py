@@ -11,7 +11,10 @@ class SubjectService:
     def create(self, db: Session, schema: addSubjectSchema):
         if db.query(Subject).filter(Subject.name == schema.name.strip()).first():
             raise HTTPException(status_code=409, detail="Subject already exists")
-        create_subject = Subject(name=schema.name.strip())
+        subject_type = (schema.subject_type or "core").strip().lower()
+        if subject_type not in ("core", "elective"):
+            subject_type = "core"
+        create_subject = Subject(name=schema.name.strip(), subject_type=subject_type)
         db.add(create_subject)
         db.commit()
         db.refresh(create_subject)
@@ -69,6 +72,7 @@ class SubjectService:
             "class_name": link.class_.name if link.class_ else None,
             "subject_id": link.subject_id,
             "subject_name": link.subject.name if link.subject else None,
+            "subject_type": link.subject.subject_type if link.subject else "core",
             "teacher_id": link.teacher_id,
             "teacher_name": link.teacher.full_name if link.teacher else None,
         }

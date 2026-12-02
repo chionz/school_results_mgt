@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 
 from app.models.classes import Class
 from app.models.scores import Score
-from app.models.students import Student
+from app.models.students import Student, StudentSubject
 from app.models.subjects import ClassSubject, Subject
 from app.models.users import User
 from app.schemas.scores import scoreSchema
@@ -52,6 +52,19 @@ class ScoreService:
             .all()
         )
 
+    def _get_student_enrollments(self, db: Session, student_ids: list[int]):
+        if not student_ids:
+            return {}
+        enrollments = (
+            db.query(StudentSubject)
+            .filter(StudentSubject.student_id.in_(student_ids))
+            .all()
+        )
+        enrolled: dict[int, set[int]] = {}
+        for link in enrollments:
+            enrolled.setdefault(link.student_id, set()).add(link.subject_id)
+        return enrolled
+
     def _score_map(self, db: Session, student_ids: list[int], subject_ids: list[int]):
         if not student_ids or not subject_ids:
             return {}
@@ -92,6 +105,25 @@ class ScoreService:
                 detail="You are not assigned to edit this subject",
             )
 
+        subject = (
+            db.query(Subject)
+            .filter(Subject.id == schema.subject_id)
+            .first()
+        )
+        is_elective = bool(subject) and (subject.subject_type or "core") == "elective"
+
+        if is_elective:
+            enrolled = (
+                db.query(StudentSubject)
+                .filter_by(student_id=schema.student_id, subject_id=schema.subject_id)
+                .first()
+            )
+            if not enrolled:
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail="Student is not enrolled in this subject",
+                )
+
         score = db.query(Score).filter_by(student_id=schema.student_id, subject_id=schema.subject_id).first()
         provided_fields = schema.model_fields_set
         if score:
@@ -131,6 +163,13 @@ class ScoreService:
         subject_ids = [link.subject_id for link in subject_links]
         student_ids = [student.id for student in students]
         score_map = self._score_map(db, student_ids, subject_ids)
+        enrolled_by_student = self._get_student_enrollments(db, student_ids)
+
+        core_subject_ids = {
+            link.subject_id
+            for link in subject_links
+            if (link.subject.subject_type or "core") == "core"
+        }
 
         students_data = []
         totals = []
@@ -141,6 +180,11 @@ class ScoreService:
             subject_scores = []
 
             for student in students:
+                is_core = link.subject_id in core_subject_ids
+                offered = is_core or link.subject_id in enrolled_by_student.get(student.id, set())
+                if not offered:
+                    continue
+
                 score = score_map.get((student.id, link.subject_id))
 
                 total = (
@@ -172,36 +216,46 @@ class ScoreService:
             subject_positions[link.subject_id] = positions
 
         for student in students:
+            enrolled_subjects = enrolled_by_student.get(student.id, set())
             subject_rows = []
             student_total = 0.0
+            offered_count = 0
 
             for link in subject_links:
+                is_core = link.subject_id in core_subject_ids
+                offered = is_core or link.subject_id in enrolled_subjects
+
                 score = score_map.get((student.id, link.subject_id))
                 test1 = score.test1 if score else 0.0
                 test2 = score.test2 if score else 0.0
                 test3 = score.test3 if score else 0.0
                 exam = score.exam if score else 0.0
                 total = test1 + test2 + test3 + exam
-                student_total += total
+
+                if offered:
+                    student_total += total
+                    offered_count += 1
 
                 subject_rows.append(
                     {
                         "subject_id": link.subject_id,
                         "subject_name": link.subject.name,
+                        "subject_type": link.subject.subject_type or "core",
                         "teacher_id": link.teacher_id,
                         "teacher_name": link.teacher.full_name if link.teacher else None,
                         "test1": test1,
                         "test2": test2,
                         "test3": test3,
                         "exam": exam,
-                        "total": total,
-                        "average": round(total / 4, 2),
-                        "grade": self.grade_from_score(total),
-                        "remark": self.remark_from_score(total),
-                        "position": subject_positions[link.subject_id].get(student.id),
+                        "total": total if offered else 0.0,
+                        "average": round(total / 4, 2) if offered else 0.0,
+                        "grade": self.grade_from_score(total) if offered else "–",
+                        "remark": self.remark_from_score(total) if offered else "–",
+                        "offered": offered,
+                        "position": subject_positions[link.subject_id].get(student.id) if offered else None,
                         "positions": subject_positions.get(
                             link.subject_id, {}
-                        ).get(student.id),
+                        ).get(student.id) if offered else None,
                     }
                 )
 
@@ -215,7 +269,9 @@ class ScoreService:
                     "gender": student.gender,
                     "subjects": subject_rows,
                     "total": round(student_total, 2),
-                    "average": round(student_total / len(subject_links), 2) if subject_links else 0,
+                    "average": round(student_total / offered_count, 2) if offered_count else 0,
+                    "number_of_subjects": offered_count,
+                    "max_total": offered_count * 100,
                 }
             )
 
@@ -243,6 +299,7 @@ class ScoreService:
                 {
                     "id": link.subject_id,
                     "name": link.subject.name,
+                    "subject_type": link.subject.subject_type or "core",
                     "teacher_id": link.teacher_id,
                     "teacher_name": link.teacher.full_name if link.teacher else None,
                 }
@@ -315,10 +372,10 @@ class ScoreService:
                 "gender": student_result["gender"],
             },
             "subjects": student_result["subjects"],
-            "number_of_subjects": len(student_result["subjects"]),
+            "number_of_subjects": student_result["number_of_subjects"],
             "overall_total": student_result["total"],
             "overall_average": student_result["average"],
-            "max_total": len(student_result["subjects"]) * 100,
+            "max_total": student_result["max_total"],
             "position": student_result["position"],
             "form_teacher_name": class_data["form_teacher_name"],
             "student_count": class_data["student_count"],

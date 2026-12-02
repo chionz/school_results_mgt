@@ -19,6 +19,7 @@ def build_navigation(request_path: str, current_user):
         {"href": "/app/dashboard/score-entry", "label": "Score Entry"},
         {"href": "/app/dashboard/term-score-sheet", "label": "Term Score Sheet"},
         {"href": "/app/dashboard/classes/result", "label": "Class Results"},
+        {"href": "/app/dashboard/electives", "label": "Electives"},
     ]
     if current_user.is_admin:
         items.insert(2, {"href": "/app/dashboard/add-subject", "label": "Subjects"})
@@ -323,4 +324,33 @@ def term_score_sheet(
         description="Printable termly score sheet for the selected class.",
         classes=[class_service.serialize_class(cls) for cls in classes],
         selected_class=selected_class,
+    )
+
+
+@viewrouter.get("/electives", response_class=HTMLResponse)
+def class_electives(
+    request: Request,
+    db: Session = Depends(get_db),
+    current_user=Depends(get_current_user_optional),
+):
+    redirect = require_dashboard_user(current_user)
+    if redirect:
+        return redirect
+
+    class_id = request.query_params.get("class_id")
+    classes = class_service.fetch_all(db=db, current_user=current_user)
+    selected_class = None
+    if class_id:
+        class_obj = class_service.get_by_id(db, int(class_id))
+        if class_service.can_manage_students(current_user, class_obj):
+            selected_class = class_obj
+
+    return render_page(
+        request=request,
+        template_name="electives.html",
+        current_user=current_user,
+        title="Student Electives",
+        description="Choose which elective subjects each student offers so result sheets show 0 for subjects they do not take.",
+        classes=[class_service.serialize_class(cls) for cls in classes],
+        selected_class=class_service.serialize_class(selected_class) if selected_class else None,
     )

@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="content-grid content-grid--wide content-grid--top" id="classSelector">
+    <article class="card">
+        <div class="card-head">
+            <div>
+                <p class="panel-label">Class selection</p>
+                <h3>Manage student electives</h3>
+                <p class="muted-copy">Pick a class and tick the subjects each student offers. Subjects not offered show 0 on result sheets and are excluded from that student's total, average, and position.</p>
+            </div>
+        </div>
+        <div class="selector-row">
+            <select id="electiveClassSelect">
+                <option value="">Select class</option>
+                {% for class_item in classes %}
+                <option value="{{ class_item.id }}" {% if selected_class and selected_class.id == class_item.id %}selected{% endif %}>{{ class_item.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+    </article>
+</section>
+
+<section class="card" id="electiveSection" style="display:none;">
+    <div class="card-head">
+        <div>
+            <p class="panel-label">Elective subjects</p>
+            <h3 id="electiveTitle">Select a class to begin</h3>
+        </div>
+    </div>
+    <p class="muted-copy" id="electiveHint"></p>
+    <div class="table-wrap">
+        <table id="electiveTable">
+            <thead id="electiveHead"></thead>
+            <tbody id="electiveBody"></tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const electiveClassSelect = document.getElementById("electiveClassSelect");
+    const electiveSection = document.getElementById("electiveSection");
+    const electiveTitle = document.getElementById("electiveTitle");
+    const electiveHint = document.getElementById("electiveHint");
+    const electiveHead = document.getElementById("electiveHead");
+    const electiveBody = document.getElementById("electiveBody");
+    const escapeHtml = window.rms.escapeHtml;
+
+    function buildElectiveMatrix(data) {
+        electiveTitle.textContent = `${data.class_name} — choose offered subjects`;
+        electiveHint.textContent = `${data.students.length} students • ${data.subjects.length} subjects`;
+
+        let head = '<tr><th>Class no.</th><th>Student</th>';
+        data.subjects.forEach((subject) => {
+            head += `<th>${escapeHtml(subject.name)}</th>`;
+        });
+        head += '<th>Save</th></tr>';
+        electiveHead.innerHTML = head;
+
+        const enrolled = new Set(data.enrolled.map((pair) => `${pair[0]}-${pair[1]}`));
+
+        electiveBody.innerHTML = data.students.map((student) => {
+            const cells = data.subjects.map((subject) => {
+                const checked = enrolled.has(`${student.id}-${subject.id}`) ? "checked" : "";
+                return `<td style="text-align:center;"><input type="checkbox" data-student="${student.id}" data-subject="${subject.id}" ${checked}></td>`;
+            }).join("");
+
+            return `
+                <tr>
+                    <td><strong>${student.class_number}</strong></td>
+                    <td>${escapeHtml(student.name)}</td>
+                    ${cells}
+                    <td>
+                        <button type="button" class="primary-button save-electives" data-student="${student.id}" style="padding:4px 8px; font-size:0.85rem;">Save subjects</button>
+                        <span class="save-status" data-student="${student.id}" style="margin-left:6px; font-size:0.8rem;"></span>
+                    </td>
+                </tr>
+            `;
+        }).join("");
+
+        electiveBody.querySelectorAll(".save-electives").forEach((button) => {
+            button.addEventListener("click", async (event) => {
+                const studentId = Number(event.target.dataset.student);
+                const statusEl = document.querySelector(`.save-status[data-student="${studentId}"]`);
+                const row = event.target.closest("tr");
+                const subjectIds = [];
+                row.querySelectorAll('input[type="checkbox"]:checked').forEach((box) => {
+                    subjectIds.push(Number(box.dataset.subject));
+                });
+
+                event.target.disabled = true;
+                statusEl.textContent = "Saving…";
+                try {
+                    const response = await window.rms.request(`/api/scores/enrollment/${studentId}`, {
+                        method: "POST",
+                        body: JSON.stringify({ subject_ids: subjectIds }),
+                    });
+                    statusEl.textContent = "Saved.";
+                    statusEl.style.color = "var(--success-green, #2e7d32)";
+                } catch (error) {
+                    statusEl.textContent = `Failed: ${escapeHtml(error.message)}`;
+                    statusEl.style.color = "var(--error-red, #c62828)";
+                } finally {
+                    event.target.disabled = false;
+                    setTimeout(() => { statusEl.textContent = ""; }, 2500);
+                }
+            });
+        });
+    }
+
+    async function loadElectives(classId) {
+        if (!classId) {
+            electiveSection.style.display = "none";
+            return;
+        }
+        electiveSection.style.display = "block";
+        try {
+            const data = await window.rms.request(`/api/scores/enrollment/${classId}`);
+            buildElectiveMatrix(data);
+        } catch (error) {
+            electiveSection.style.display = "none";
+            window.rms.toast(error.message, "error");
+        }
+    }
+
+    electiveClassSelect.addEventListener("change", (event) => loadElectives(event.target.value));
+    if (electiveClassSelect.value) {
+        loadElectives(electiveClassSelect.value);
+    }
+</script>
+{% endblock %}

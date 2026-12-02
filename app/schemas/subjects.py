@@ -5,6 +5,8 @@ from pydantic import BaseModel, Field
 
 class addSubjectSchema(BaseModel):
     name: str = Field(min_length=2, max_length=80)
+    subject_type: Optional[str] = Field(default="core")
+
 
 class subjectClassSchema(BaseModel):
     class_id: int

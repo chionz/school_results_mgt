@@ -15,6 +15,13 @@
                 Subject name
                 <input id="newSubject" type="text" placeholder="Mathematics" required>
             </label>
+            <label>
+                Subject type
+                <select id="newSubjectType">
+                    <option value="core">Core (all students take it)</option>
+                    <option value="elective">Elective (students choose it)</option>
+                </select>
+            </label>
             <button type="submit" class="primary-button">Create subject</button>
         </form>
     </article>
@@ -112,7 +119,10 @@
         try {
             await window.rms.request("/api/subjects/", {
                 method: "POST",
-                body: JSON.stringify({ name: document.getElementById("newSubject").value.trim() })
+                body: JSON.stringify({
+                    name: document.getElementById("newSubject").value.trim(),
+                    subject_type: document.getElementById("newSubjectType").value
+                })
             });
             window.rms.toast("Subject created.");
             window.location.reload();
