@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 
 {% block content %}
-<section class="content-grid content-grid--wide content-grid--top">
+<!--<section class="content-grid content-grid--wide content-grid--top">
     <article class="card">
         <div class="card-head">
             <div>
@@ -29,10 +29,18 @@
         </div>
         <p class="muted-copy">Review totals, averages, positions, and open a printable result sheet for any student in the selected class.</p>
     </article>
-</section>
+</section>-->
 
-<section class="content-grid">
+<section class="card">
     <article class="card">
+        <div class="selector-row">
+            <select id="resultClassSelect">
+                <option value="">Select class</option>
+                {% for class_item in classes %}
+                <option value="{{ class_item.id }}">{{ class_item.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
         <div class="card-head">
             <div>
                 <p class="panel-label">Summary</p>
@@ -60,17 +68,17 @@
         </div>
     </article>
 
-    <article class="card">
-        <div class="card-head">
-            <div>
-                <p class="panel-label">Subject ownership</p>
-                <h3>Assigned teachers</h3>
-            </div>
+</section>
+<section class="card">
+    <div class="card-head">
+        <div>
+            <p class="panel-label">Subject ownership</p>
+            <h3>Assigned teachers</h3>
         </div>
-        <div id="subjectsPanel" class="stack-list">
-            <p class="empty-state">No class selected.</p>
-        </div>
-    </article>
+    </div>
+    <div id="subjectsPanel" class="assignment-board">
+        <p class="empty-state">No class selected.</p>
+    </div>
 </section>
 {% endblock %}
 
@@ -115,7 +123,7 @@
                 <td><strong>${student.total}</strong></td>
                 <td>${student.average}</td>
                 <td>${student.position || "-"}</td>
-                <td><a class="chip-link" href="/app/dashboard/student-result?student_id=${student.id}">Print sheet</a> <a class="chip-link" href="/app/dashboard/student-result-v2?student_id=${student.id}">Print sheet (v2)</a></td>
+                <td><a class="chip-link" href="/app/dashboard/student-result?student_id=${student.id}" style="display: none;">Print sheet</a> <a class="chip-link" href="/app/dashboard/student-result-v2?student_id=${student.id}">Print Result </a></td>
             </tr>
         `).join("");
 
