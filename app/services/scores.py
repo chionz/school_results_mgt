@@ -309,9 +309,151 @@ class ScoreService:
             "student_count": len(students_data),
         }
 
+    def build_class_dataset_for_entry(self, db: Session, class_id: int):
+        class_obj = db.query(Class).filter(Class.id == class_id).first()
+        if not class_obj:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Class not found")
+
+        subject_links = self._get_class_subjects(db, class_id)
+        students = self._get_students(db, class_id)
+        subject_ids = [link.subject_id for link in subject_links]
+        student_ids = [student.id for student in students]
+        score_map = self._score_map(db, student_ids, subject_ids)
+        enrolled_by_student = self._get_student_enrollments(db, student_ids)
+
+        core_subject_ids = {
+            link.subject_id
+            for link in subject_links
+            if (link.subject.subject_type or "core") == "core"
+        }
+
+        students_data = []
+        totals = []
+
+        subject_positions = {}
+
+        for link in subject_links:
+            subject_scores = []
+
+            for student in students:
+                is_core = link.subject_id in core_subject_ids
+                offered = is_core or link.subject_id in enrolled_by_student.get(student.id, set())
+                if not offered:
+                    continue
+
+                score = score_map.get((student.id, link.subject_id))
+
+                total = (
+                    (score.test1 if score else 0.0)
+                    + (score.test2 if score else 0.0)
+                    + (score.test3 if score else 0.0)
+                    + (score.exam if score else 0.0)
+                )
+
+                subject_scores.append({
+                    "student_id": student.id,
+                    "total": total
+                })
+
+            subject_scores.sort(key=lambda x: x["total"], reverse=True)
+
+            positions = {}
+            current_position = 0
+            last_total = None
+
+            for idx, item in enumerate(subject_scores, start=1):
+                if item["total"] != last_total:
+                    current_position = idx
+
+                positions[item["student_id"]] = current_position
+                last_total = item["total"]
+
+            subject_positions[link.subject_id] = positions
+
+        for student in students:
+            enrolled_subjects = enrolled_by_student.get(student.id, set())
+            subject_rows = []
+            student_total = 0.0
+            offered_count = 0
+
+            for link in subject_links:
+                is_core = link.subject_id in core_subject_ids
+                offered = is_core or link.subject_id in enrolled_subjects
+
+                score = score_map.get((student.id, link.subject_id))
+                test1 = score.test1 if score else 0.0
+                test2 = score.test2 if score else 0.0
+                test3 = score.test3 if score else 0.0
+                exam = score.exam if score else 0.0
+                total = test1 + test2 + test3 + exam
+
+                if offered:
+                    student_total += total
+                    offered_count += 1
+
+                subject_rows.append(
+                    {
+                        "subject_id": link.subject_id,
+                        "subject_name": link.subject.name,
+                        "subject_type": link.subject.subject_type or "core",
+                        "teacher_id": link.teacher_id,
+                        "teacher_name": link.teacher.full_name if link.teacher else None,
+                        "test1": test1,
+                        "test2": test2,
+                        "test3": test3,
+                        "exam": exam,
+                        "total": total if offered else 0.0,
+                        "average": round(total / 4, 2) if offered else 0.0,
+                        "grade": self.grade_from_score(total) if offered else "–",
+                        "remark": self.remark_from_score(total) if offered else "–",
+                        "offered": offered,
+                        "position": subject_positions[link.subject_id].get(student.id) if offered else None,
+                        "positions": subject_positions.get(
+                            link.subject_id, {}
+                        ).get(student.id) if offered else None,
+                    }
+                )
+
+            totals.append({"student_id": student.id, "total": student_total})
+            students_data.append(
+                {
+                    "id": student.id,
+                    "name": student.name,
+                    "class_number": student.class_number,
+                    "admission_number": student.admission_number,
+                    "gender": student.gender,
+                    "subjects": subject_rows,
+                    "total": round(student_total, 2),
+                    "average": round(student_total / offered_count, 2) if offered_count else 0,
+                    "number_of_subjects": offered_count,
+                    "max_total": offered_count * 100,
+                }
+            )
+
+        students_data.sort(key=lambda item: (item["class_number"] or 0, item["name"]))
+
+        return {
+            "class_id": class_obj.id,
+            "class_name": class_obj.name,
+            "form_teacher_id": class_obj.form_teacher_id,
+            "form_teacher_name": class_obj.form_teacher.full_name if class_obj.form_teacher else None,
+            "subjects": [
+                {
+                    "id": link.subject_id,
+                    "name": link.subject.name,
+                    "subject_type": link.subject.subject_type or "core",
+                    "teacher_id": link.teacher_id,
+                    "teacher_name": link.teacher.full_name if link.teacher else None,
+                }
+                for link in subject_links
+            ],
+            "students": students_data,
+            "student_count": len(students_data),
+        }
+
     def get_score_entry(self, db: Session, class_id: int, current_user: User):
         class_service.get_by_id(db, class_id)
-        data = self.build_class_dataset(db, class_id)
+        data = self.build_class_dataset_for_entry(db, class_id)
 
         if current_user.is_admin:
             allowed_subject_ids = {subject["id"] for subject in data["subjects"]}
