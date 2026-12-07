@@ -500,6 +500,7 @@ class ScoreService:
 
         class_data = self.build_class_dataset(db, student.class_id)
         student_result = next((item for item in class_data["students"] if item["id"] == student_id), None)
+        print(student_result)
         if not student_result:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Student result not found")
 
@@ -513,7 +514,7 @@ class ScoreService:
                 "admission_number": student_result["admission_number"],
                 "gender": student_result["gender"],
             },
-            "subjects": student_result["subjects"],
+            "subjects": [s for s in student_result["subjects"] if s.get("offered", True)],
             "number_of_subjects": student_result["number_of_subjects"],
             "overall_total": student_result["total"],
             "overall_average": student_result["average"],
