@@ -790,7 +790,6 @@
             document.getElementById("sheetBody").innerHTML = '<tr><td colspan="9" class="empty-row">No student selected.</td></tr>';
             return;
         }
-
         try {
             const data = await window.rms.request(`/api/scores/student-result/${studentId}`);
             document.getElementById("sheetName").textContent = data.student_info.name;
@@ -805,6 +804,7 @@
             document.getElementById("sheetTotal").textContent = data.overall_total;
             document.getElementById("sheetSubjectCount").textContent = data.number_of_subjects;
             document.getElementById("sheetStudentCounts").textContent = `${data.student_count} in class`;
+            document.title = `${data.student_info.name} Result Sheet`;
             /*document.getElementById("sheetSubtitle").textContent = `${data.student_info.class_name} result sheet`;*/
 
             const commentEl = document.getElementById("sheetComment");
