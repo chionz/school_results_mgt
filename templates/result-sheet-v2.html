@@ -623,7 +623,7 @@
                         <div style="display: flex; gap: 8pt; justify-content: flex-end; flex-wrap: wrap;">
                             <span class="summary-pill">Position: <strong id="sheetPosition">-</strong></span>
                             <span class="summary-pill">Average: <strong id="sheetAverage">-</strong></span>
-                            <span class="summary-pill">Total: <strong id="sheetTotal">-</strong> out of <strong id="sheetMaxTotal">-</strong></span>
+                            <span class="summary-pill">Total: <strong id="sheetTotal">-</strong> of <strong id="sheetMaxTotal">-</strong></span>
                             <span class="summary-pill">Subjects: <strong id="sheetSubjectCount">-</strong></span>
                         </div>
                     </div>
@@ -740,7 +740,9 @@
             </div>
             <div class="comment-block">
                 <div class="comment-label">Guidance &amp; Counseling</div>
-                <div class="comment-value" style="min-height: 0px;" id="sheetGComment"></div>
+                <div class="comment-value" style="min-height: 0px; margin-top: 4pt;
+    font-style: italic;
+    font-weight: 500;" id="sheetGComment"></div>
                 <div class="sig-row">
                     <span>Date: <span class="sig-line"></span></span>
                     <span>Signature: <span class="sig-line"></span></span>
@@ -774,11 +776,11 @@
     }
 
     function buildGCComment(averageScore) {
-        if (averageScore >= 75) return "Dr. Uche Michael: Excellent progress. Keep maintaining this standard.";
-        if (averageScore >= 65) return "Dr. Uche Michael: Strong performance. Continue to build on this.";
-        if (averageScore >= 55) return "Dr. Uche Michael: Good effort. There is room to improve further.";
-        if (averageScore >= 45) return "Dr. Uche Michael: Fair result. More focus and effort needed.";
-        return "Dr. Uche Michael: Needs closer support and regular follow-up.";
+        if (averageScore >= 75) return "<strong>Dr. Uche Michael:</strong><br> Excellent progress. Keep maintaining this standard.";
+        if (averageScore >= 65) return "<strong>Dr. Uche Michael:</strong><br> Strong performance. Continue to build on this.";
+        if (averageScore >= 55) return "<strong>Dr. Uche Michael:</strong><br> Good effort. There is room to improve further.";
+        if (averageScore >= 45) return "<strong>Dr. Uche Michael:</strong><br> Fair result. More focus and effort needed.";
+        return "<strong>Dr. Uche Michael:</strong><br> Needs closer support and regular follow-up.";
     }
 
     async function loadStudentResultSheet() {
@@ -810,7 +812,7 @@
 
             const gcCommentEl = document.getElementById("sheetGComment");
             if (gcCommentEl) {
-                gcCommentEl.textContent = buildGCComment(Number(data.overall_average));
+                gcCommentEl.innerHTML = buildGCComment(Number(data.overall_average));
             }
 
             document.getElementById("sheetBody").innerHTML = data.subjects.map((subject) => `
