@@ -112,7 +112,7 @@
         data.subjects.forEach((subject) => {
             head += `<th>${escapeHtml(subject.name)}</th>`;
         });
-        head += '<th>Total</th><th>Average</th><th>Position</th><th>Sheet</th></tr>';
+        head += '<th>Total</th><th>Subjects</th><th>Average</th><th>Position</th><th>Sheet</th></tr>';
         document.getElementById("resultHead").innerHTML = head;
 
         document.getElementById("resultBody").innerHTML = data.students.map((student) => `
@@ -121,6 +121,7 @@
                 <td>${escapeHtml(student.name)}</td>
                 ${student.subjects.map((subject) => `<td>${subject.total}</td>`).join("")}
                 <td><strong>${student.total}</strong></td>
+                <td>${student.number_of_subjects}</td>
                 <td>${student.average}</td>
                 <td>${student.position || "-"}</td>
                 <td><a class="chip-link" href="/app/dashboard/student-result?student_id=${student.id}" style="display: none;">Print sheet</a> <a class="chip-link" href="/app/dashboard/student-result-v2?student_id=${student.id}">Print Result </a></td>
