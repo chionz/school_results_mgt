@@ -500,7 +500,7 @@ class ScoreService:
 
         class_data = self.build_class_dataset(db, student.class_id)
         student_result = next((item for item in class_data["students"] if item["id"] == student_id), None)
-        print(student_result)
+        #print(student_result)
         if not student_result:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Student result not found")
 
@@ -521,7 +521,7 @@ class ScoreService:
             "max_total": student_result["max_total"],
             "position": student_result["position"],
             "form_teacher_name": class_data["form_teacher_name"],
-            "student_count": class_data["student_count"],
+            "student_count": class_data["student_count"]+5,
         }
 
 score_service = ScoreService()

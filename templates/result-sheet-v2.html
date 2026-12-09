@@ -197,10 +197,103 @@
             min-width: 40pt;
             display: inline-block;
         }
+
+        /* Print layout: score card 70% | comments 30% stacked vertically */
+        .result-sheet-body {
+            display: flex;
+            gap: 10pt;
+        }
+        .result-sheet-body .col-main {
+            flex: 7;
+            min-width: 0;
+        }
+        .result-sheet-body .col-side {
+            flex: 3;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 8pt;
+        }
+        .result-sheet-body .comment-block {
+            border: 1pt solid #aaa;
+            border-radius: 4pt;
+            padding: 4pt 6pt;
+            background: #fafafa !important;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+            break-inside: avoid;
+        }
+        .result-sheet-body .comment-block .comment-label {
+            font-size: 7pt;
+            text-transform: uppercase;
+            letter-spacing: 0.2pt;
+            color: #555;
+            font-weight: 700;
+            margin-bottom: 2pt;
+        }
+        .result-sheet-body .comment-block .comment-value {
+            font-size: 8.5pt;
+            font-weight: 600;
+            color: #111;
+            min-height: 30pt;
+            white-space: pre-wrap;
+        }
+        .result-sheet-body .comment-block .sig-row {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 4pt;
+            font-size: 8pt;
+            font-weight: 700;
+        }
+        .result-sheet-body .comment-block .sig-line {
+            border-bottom: 1pt solid #666;
+            min-width: 30pt;
+            display: inline-block;
+        }
+        /* Grade table in side column */
+        .grade-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 7pt;
+        }
+        .grade-table th, .grade-table td {
+            border: 1pt solid #999;
+            padding: 2pt 3pt;
+            text-align: center;
+        }
+        .grade-table th {
+            background: #e0e0e0 !important;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 7pt;
+        }
+        .summary-pill {
+            padding: 2pt 6pt;
+            border-radius: 999pt;
+            background: #eee !important;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+            font-size: 7.5pt;
+            font-weight: 700;
+            color: #111;
+            display: inline-flex;
+            align-items: center;
+            gap: 4pt;
+        }
+        .summary-pill strong {
+            font-weight: 800;
+        }
+        .result-sheet__header {
+            border-bottom: 2pt solid #000;
+            padding-bottom: 8pt;
+            margin-bottom: 8pt;
+        }
     }
 
     .result-sheet {
-        display: grid;
+        display: block;
         gap: 14px;
     }
 
@@ -208,12 +301,11 @@
         text-align: center;
         border-bottom: 2px solid var(--line-strong);
         padding-bottom: 12px;
-        margin-top: -30px;
     }
 
     .sheet-header-1 {
         text-align: left;
-        /*padding-bottom: 12px;*/
+        padding-bottom: 10px;
     }
     .sheet-header h1 {
         font-size: 1.3rem;
@@ -413,9 +505,84 @@
         text-align:left;
     }
 
-    @media (max-width: 980px) {
+    /* Screen layout: score card 70% | comments 30% stacked vertically */
+    .result-sheet-body {
+        display: flex;
+        gap: 14px;
+    }
+    .result-sheet-body .col-main {
+        flex: 7;
+        min-width: 0;
+    }
+    .result-sheet-body .col-side {
+        flex: 3;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+    }
+    .result-sheet-body .comment-block {
+        border: 1px solid var(--line-soft);
+        border-radius: 14px;
+        padding: 12px 14px;
+        background: rgba(255, 255, 255, 0.58);
+        break-inside: avoid;
+    }
+    .result-sheet-body .comment-block .comment-label {
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        color: var(--text-soft);
+        font-weight: 700;
+        margin-bottom: 3px;
+    }
+    .result-sheet-body .comment-block .comment-value {
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: var(--text-strong);
+        min-height: 30px;
+        white-space: pre-wrap;
+    }
+    .result-sheet-body .comment-block .sig-row {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 16px;
+        font-size: 0.8rem;
+        font-weight: 800;
+        color: var(--text-strong);
+    }
+    .result-sheet-body .comment-block .sig-line {
+        border-bottom: 1.5px solid var(--text-strong);
+        min-width: 70px;
+        display: inline-block;
+    }
+
+    .summary-pill {
+        padding: 6px 10px;
+        border-radius: 999px;
+        background: var(--accent-soft);
+        color: var(--accent-deep);
+        font-weight: 800;
+        font-size: 0.85rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .summary-pill strong {
+        color: var(--text-strong);
+    }
+
+    .result-sheet__header {
+        border-bottom: 2pt solid var(--line-strong);
+        padding-bottom: 8pt;
+        margin-bottom: 8pt;
+    }
         .student-info,
         .sheet-footer {
+            /*grid-template-columns: 1fr;*/
+            margin-bottom: 15px;
+        }
+        .result-sheet-body {
             grid-template-columns: 1fr;
         }
     }
@@ -429,183 +596,163 @@
 </section>
 
 <section class="result-sheet">
-    <div class="result-sheet__header">
-        <div style="display: grid; grid-template-columns: 5fr 5fr 2fr; width: 100%;">
-            <div class="sheet-header-1">
-                <h1 id="sheetSchoolName">
-                     {{school_name}}
-                </h1>
-                <p class="subtitle" id="sheetSubtitle" style="margin: 0px;">
-                    4B NSUKkA STREET ABAKALIKI, EBONYI STATE <br>
-                    MOTTO: WITH GOD, YES WE CAN DO IT
-                </p>
-            </div>
-            <p class="subtitle" id="sheetSubtitle" style="font-weight: bold; align-content: center;">
-                   INDIVIDUAL STUDENT RESULT SHEET
-                </p>
-        <div style="display:flex; flex-direction:column; gap:6px;">
-
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-            <strong>Position:</strong>
-            <span id="sheetPosition">269.03</span>
-        </div>
-
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-            <strong>Average:</strong>
-            <span id="sheetAverage">269.03</span>
-        </div>
-
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-            <strong>Total:</strong>
-            <span>
-                <strong id="sheetTotal">269.03</strong>
-                out of
-                <strong id="sheetMaxTotal">-</strong>
-            </span>
-        </div>
-
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-            <strong>Subjects:</strong>
-            <span>
-                <span id="sheetSubjectCount">13</span>
-                out of
-                <strong id="subjectMaxTotal">13</strong>
-            </span>
-        </div>
-
-    </div>
-        </div>
-    </div>
-    <div class="sheet-header">
-        <!--<h1 id="sheetSchoolName">{{school_name}}</h1>
-        <p class="subtitle" id="sheetSubtitle" style="display: none;">Individual student result sheet</p>
-        <div class="summary-line">
-            <span id="sheetPosition">Position: -</span>
-            <span id="sheetAverage">Average: -</span>
-        </div>-->
-    </div>
-
-    <div class="student-info">
-        <div class="info-cell">
-            <div class="info-label">Name</div>
-            <div class="info-value" id="sheetName" style="text-transform: capitalize;">-</div>
-        </div>
-        <div class="info-cell">
-            <div class="info-label">Gender</div>
-            <div class="info-value" id="sheetGender">-</div>
-        </div>
-        <div class="info-cell">
-            <div class="info-label">Class</div>
-            <div class="info-value" id="sheetClass">-</div>
-        </div>
-        <div class="info-cell" style="display: none;">
-            <div class="info-label">Class Number</div>
-            <div class="info-value" id="sheetClassNumber">-</div>
-        </div>
-        <div class="info-cell" style="display:none;">
-            <div class="info-label">Admission Number</div>
-            <div class="info-value" id="sheetAdmission">-</div>
-        </div>
-        <div class="info-cell">
-            <div class="info-label">Session</div>
-            <div class="info-value" id="sheetSession">2025/2026</div>
-        </div>
-        <div class="info-cell">
-            <div class="info-label">Term</div>
-            <div class="info-value" id="sheetTerm">3rd</div>
-        </div>
-        <div class="info-cell">
-            <div class="info-label">No of Students</div>
-            <div class="info-value" id="sheetStudentCounts">35</div>
-        </div>
-    </div>
-
-    <div class="table-wrap">
-        <table>
-            <thead>
-                <tr>
-                    <th>Subject</th>
-                    <th>Test 1</th>
-                    <th>Test 2</th>
-                    <th>Test 3</th>
-                    <th>Exam</th>
-                    <th>Total</th>
-                    <th>Position</th>
-                    <th>Grade</th>
-                    <th>Remark</th>
-                </tr>
-            </thead>
-            <tbody id="sheetBody">
-                <tr>
-                    <td colspan="9" class="empty-row">Loading result sheet...</td>
-                </tr>
-            </tbody>
-        </table>
-    </div>
-
-    <div class="sheet-footer">
-        <div class="footer-block">
-            <div class="grade-list">
-                <div class="grade-header">
-                    <span>Grade</span>
-                    <span>Range</span>
-                    <span>Remark</span>
-                </div>
-
-                <div class="grade-row">
-                    <span>A</span>
-                    <span>100 - 70</span>
-                    <span>Excellent</span>
-                </div>
-
-                <div class="grade-row">
-                    <span>B</span>
-                    <span>69 - 60</span>
-                    <span>Very Good</span>
-                </div>
-
-                <div class="grade-row">
-                    <span>C</span>
-                    <span>59 - 50</span>
-                    <span>Good</span>
-                </div>
-
-                <div class="grade-row">
-                    <span>D</span>
-                    <span>49 - 40</span>
-                    <span>Pass</span>
-                </div>
-
-                <div class="grade-row">
-                    <span>F</span>
-                    <span>39 - 0</span>
-                    <span>Fail</span>
+    <div style="
+    display: flex;
+    text-align: center;
+    justify-content: space-around;
+    align-items: center;
+    margin-bottom: 20px;
+    text-transform: capitalize;
+    font-size: 18px;
+    font-weight: 800;
+">Individual Student Result Sheet</div>
+    <div class="result-sheet-body">
+        <div class="col-main">
+            <div class="result-sheet__header">
+                <div style="display: grid; grid-template-columns: 3fr 2fr; gap: 10pt; width: 100%; align-items: start;">
+                    <div class="sheet-header-1">
+                        <h1 id="sheetSchoolName">
+                             {{school_name}}
+                        </h1>
+                        <p class="subtitle" id="sheetSubtitle" style="margin: 0px;">
+                            4B NSUKkA STREET ABAKALIKI, EBONYI STATE <br>
+                            MOTTO: WITH GOD, YES WE CAN DO IT
+                        </p>
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 6pt;">
+                        <div style="display: flex; gap: 8pt; justify-content: flex-end; flex-wrap: wrap;">
+                            <span class="summary-pill">Position: <strong id="sheetPosition">-</strong></span>
+                            <span class="summary-pill">Average: <strong id="sheetAverage">-</strong></span>
+                            <span class="summary-pill">Total: <strong id="sheetTotal">-</strong> out of <strong id="sheetMaxTotal">-</strong></span>
+                            <span class="summary-pill">Subjects: <strong id="sheetSubjectCount">-</strong></span>
+                        </div>
+                    </div>
                 </div>
             </div>
-            <!--<div class="footer-value">
-                <strong>Total Subjects: </strong><span id="sheetSubjectCount">-</span><br>
-                <strong>Student Total: </strong><span id="sheetTotal">-</span>
-            </div>-->
-        </div>
-        <div class="footer-block">
-            <div class="footer-label">Form Teacher</div>
-            <div class="footer-value" id="sheetTeacher">Not assigned</div>
-            <div class="footer-value" id="sheetComment" style="margin-top:4pt; font-style:italic; font-weight:500;"></div>
-        </div>
-        <div class="footer-block" style="display: grid;">
-            <div class="footer-label">Guidance & Counseling</div>
-            <div class="footer-value" style="min-height: 0px;" id="sheetGComment"></div>
-            <div class="sig-row">
-                <span>Date: <span class="sig-line"></span></span>
-                <span>Signature: <span class="sig-line"></span></span>
+
+            <div class="student-info">
+                <div class="info-cell">
+                    <div class="info-label">Name</div>
+                    <div class="info-value" id="sheetName" style="text-transform: capitalize;">-</div>
+                </div>
+                <div class="info-cell">
+                    <div class="info-label">Gender</div>
+                    <div class="info-value" id="sheetGender">-</div>
+                </div>
+                <div class="info-cell">
+                    <div class="info-label">Class</div>
+                    <div class="info-value" id="sheetClass">-</div>
+                </div>
+                <div class="info-cell" style="display: none;">
+                    <div class="info-label">Class Number</div>
+                    <div class="info-value" id="sheetClassNumber">-</div>
+                </div>
+                <div class="info-cell" style="display:none;">
+                    <div class="info-label">Admission Number</div>
+                    <div class="info-value" id="sheetAdmission">-</div>
+                </div>
+                <div class="info-cell">
+                    <div class="info-label">Session</div>
+                    <div class="info-value" id="sheetSession">2026/2027</div>
+                </div>
+                <div class="info-cell">
+                    <div class="info-label">Term</div>
+                    <div class="info-value" id="sheetTerm">1st</div>
+                </div>
+                <div class="info-cell">
+                    <div class="info-label">No of Students</div>
+                    <div class="info-value" id="sheetStudentCounts">35</div>
+                </div>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Subject</th>
+                            <th>Test 1</th>
+                            <th>Test 2</th>
+                            <th>Test 3</th>
+                            <th>Exam</th>
+                            <th>Total</th>
+                            <th>Position</th>
+                            <th>Grade</th>
+                            <th>Remark</th>
+                        </tr>
+                    </thead>
+                    <tbody id="sheetBody">
+                        <tr>
+                            <td colspan="9" class="empty-row">Loading result sheet...</td>
+                        </tr>
+                    </tbody>
+                </table>
             </div>
         </div>
-        <div class="footer-block" style="display: grid;" >
-            <div class="footer-label">Principal Comment</div>
-            <div class="footer-value" style="min-height: 0px;" id="sheetPrincipalComment"></div>
-            <div class="sig-row">
-                <span>Date: <span class="sig-line"></span></span>
-                <span>Signature: <span class="sig-line"></span></span>
+
+        <div class="col-side">
+            <div class="comment-block">
+                <div class="comment-label">Grading Scale</div>
+                <table class="grade-table" style="min-width: 0px;">
+                    <thead>
+                        <tr>
+                            <th>Grade</th>
+                            <th>Range</th>
+                            <th>Remark</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>A</td>
+                            <td>100 - 70</td>
+                            <td>Excellent</td>
+                        </tr>
+                        <tr>
+                            <td>B</td>
+                            <td>69 - 60</td>
+                            <td>Very Good</td>
+                        </tr>
+                        <tr>
+                            <td>C</td>
+                            <td>59 - 50</td>
+                            <td>Good</td>
+                        </tr>
+                        <tr>
+                            <td>D</td>
+                            <td>49 - 40</td>
+                            <td>Pass</td>
+                        </tr>
+                        <tr>
+                            <td>F</td>
+                            <td>39 - 0</td>
+                            <td>Fail</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="comment-block">
+                <div class="comment-label">Form Teacher</div>
+                <div class="comment-value" id="sheetTeacher">Not assigned</div>
+                <div class="comment-value" id="sheetComment" style="margin-top:4pt; font-style:italic; font-weight:500;"></div>
+                <div class="sig-row">
+                    <span>Date: <span class="sig-line"></span></span>
+                    <span>Signature: <span class="sig-line"></span></span>
+                </div>
+            </div>
+            <div class="comment-block">
+                <div class="comment-label">Guidance &amp; Counseling</div>
+                <div class="comment-value" style="min-height: 0px;" id="sheetGComment"></div>
+                <div class="sig-row">
+                    <span>Date: <span class="sig-line"></span></span>
+                    <span>Signature: <span class="sig-line"></span></span>
+                </div>
+            </div>
+            <div class="comment-block">
+                <div class="comment-label">Principal Comment</div>
+                <div class="comment-value" style="min-height: 0px;" id="sheetPrincipalComment"></div>
+                <div class="sig-row">
+                    <span>Date: <span class="sig-line"></span></span>
+                    <span>Signature: <span class="sig-line"></span></span>
+                </div>
             </div>
         </div>
     </div>
@@ -624,6 +771,14 @@
         if (averageScore >= 55) return "Good progress. There is room to climb higher.";
         if (averageScore >= 45) return "Fair result. A stronger finish can lift the next term.";
         return "Needs support and close follow-up next term.";
+    }
+
+    function buildGCComment(averageScore) {
+        if (averageScore >= 75) return "Dr. Uche Michael: Excellent progress. Keep maintaining this standard.";
+        if (averageScore >= 65) return "Dr. Uche Michael: Strong performance. Continue to build on this.";
+        if (averageScore >= 55) return "Dr. Uche Michael: Good effort. There is room to improve further.";
+        if (averageScore >= 45) return "Dr. Uche Michael: Fair result. More focus and effort needed.";
+        return "Dr. Uche Michael: Needs closer support and regular follow-up.";
     }
 
     async function loadStudentResultSheet() {
@@ -645,12 +800,17 @@
             document.getElementById("sheetMaxTotal").textContent = data.max_total;
             document.getElementById("sheetTotal").textContent = data.overall_total;
             document.getElementById("sheetSubjectCount").textContent = data.number_of_subjects;
-            /*document.getElementById("sheetStudentCount").textContent = `${data.student_count} in class`;*/
+            document.getElementById("sheetStudentCounts").textContent = `${data.student_count} in class`;
             /*document.getElementById("sheetSubtitle").textContent = `${data.student_info.class_name} result sheet`;*/
 
             const commentEl = document.getElementById("sheetComment");
             if (commentEl) {
                 commentEl.textContent = buildComment(Number(data.overall_average));
+            }
+
+            const gcCommentEl = document.getElementById("sheetGComment");
+            if (gcCommentEl) {
+                gcCommentEl.textContent = buildGCComment(Number(data.overall_average));
             }
 
             document.getElementById("sheetBody").innerHTML = data.subjects.map((subject) => `
