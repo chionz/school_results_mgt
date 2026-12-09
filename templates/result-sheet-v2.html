@@ -750,7 +750,9 @@
             </div>
             <div class="comment-block">
                 <div class="comment-label">Principal Comment</div>
-                <div class="comment-value" style="min-height: 0px;" id="sheetPrincipalComment"></div>
+                <div class="comment-value" style="min-height: 0px; margin-top: 40px;
+    font-style: italic;
+    font-weight: 500;" id="sheetPrincipalComment"></div>
                 <div class="sig-row">
                     <span>Date: <span class="sig-line"></span></span>
                     <span>Signature: <span class="sig-line"></span></span>
@@ -776,11 +778,11 @@
     }
 
     function buildGCComment(averageScore) {
-        if (averageScore >= 75) return "<strong>Chukwueke Chidera:</strong><br> Excellent progress. Keep maintaining this standard.";
-        if (averageScore >= 65) return "<strong>Chukwueke Chidera:</strong><br> Strong performance. Continue to build on this.";
-        if (averageScore >= 55) return "<strong>Chukwueke Chidera:</strong><br> Good effort. There is room to improve further.";
-        if (averageScore >= 45) return "<strong>Chukwueke Chidera:</strong><br> Fair result. More focus and effort needed.";
-        return "<strong>Chukwueke Chidera:</strong><br> Needs closer support and regular follow-up.";
+        if (averageScore >= 75) return "<strong>Chukwueke Chidera:</strong><br>Excellent progress. Keep maintaining this standard.";
+        if (averageScore >= 65) return "<strong>Chukwueke Chidera:</strong><br>Strong performance. Continue to build on this.";
+        if (averageScore >= 55) return "<strong>Chukwueke Chidera:</strong><br>Good effort. There is room to improve further.";
+        if (averageScore >= 45) return "<strong>Chukwueke Chidera:</strong><br>Fair result. More focus and effort needed.";
+        return "<strong>Chukwueke Chidera:</strong><br>Needs closer support and regular follow-up.";
     }
 
     async function loadStudentResultSheet() {
