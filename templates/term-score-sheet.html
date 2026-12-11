@@ -4,7 +4,13 @@
 <style>
     @media print {
         @page {
-            margin: 8mm 10mm;
+            size: A2 landscape;
+            margin: 10mm 12mm;
+        }
+
+        html,
+        body {
+            height: 100%;
         }
 
         .app-sidebar,
@@ -18,7 +24,7 @@
 
         body {
             background: white !important;
-            font-size: 9pt;
+            font-size: 11pt;
             color: #111;
         }
 
@@ -26,47 +32,53 @@
             display: block;
             padding: 0;
             min-height: 0;
+            height: 100%;
             gap: 0;
         }
 
         .app-main {
             display: block;
+            height: 100%;
             gap: 0;
             overflow: visible;
         }
 
         .page-content {
             display: block;
+            height: 100%;
             gap: 0;
         }
 
         .term-sheet {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
             padding: 0;
-            gap: 4pt;
+            gap: 6pt;
             box-shadow: none !important;
             border: none !important;
             background: white !important;
             backdrop-filter: none !important;
             border-radius: 0 !important;
-            font-size: 9pt;
+            font-size: 11pt;
         }
 
         .sheet-header {
             text-align: center;
-            border-bottom: 1.5pt solid #000;
-            padding-bottom: 4pt;
-            margin-bottom: 4pt;
+            border-bottom: 2pt solid #000;
+            padding-bottom: 6pt;
+            margin-bottom: 6pt;
         }
 
         .sheet-header h1 {
-            font-size: 12pt;
-            margin: 0 0 2pt;
+            font-size: 18pt;
+            margin: 0 0 3pt;
             letter-spacing: 0.5pt;
             text-transform: uppercase;
         }
 
         .sheet-header .subtitle {
-            font-size: 9pt;
+            font-size: 11pt;
             color: #333;
             margin: 0;
         }
@@ -74,13 +86,16 @@
         .sheet-header .meta-line {
             display: flex;
             justify-content: center;
-            gap: 18pt;
-            margin-top: 3pt;
-            font-size: 8pt;
+            gap: 28pt;
+            margin-top: 4pt;
+            font-size: 11pt;
             font-weight: 700;
         }
 
         .table-wrap {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
             max-height: none !important;
             overflow: visible !important;
             border: none !important;
@@ -90,8 +105,10 @@
 
         table {
             width: 100%;
+            height: 100%;
+            table-layout: fixed;
             border-collapse: collapse;
-            font-size: 8pt;
+            font-size: 9.5pt;
         }
 
         thead tr {
@@ -101,9 +118,9 @@
         }
 
         th {
-            padding: 2pt 3pt;
+            padding: 4pt 2pt;
             border: 1pt solid #999;
-            font-size: 7.5pt;
+            font-size: 8.5pt;
             text-transform: uppercase;
             letter-spacing: 0.2pt;
             font-weight: 700;
@@ -111,10 +128,10 @@
         }
 
         td {
-            padding: 2pt 3pt;
+            padding: 4pt 2pt;
             border: 1pt solid #bbb;
             text-align: center;
-            font-size: 8pt;
+            font-size: 9.5pt;
         }
 
         td:first-child {
@@ -143,22 +160,22 @@
         }
 
         .sheet-footer {
-            margin-top: 6pt;
-            border-top: 1pt solid #000;
-            padding-top: 4pt;
+            margin-top: 8pt;
+            border-top: 1.5pt solid #000;
+            padding-top: 6pt;
         }
 
         .sheet-footer .footer-label {
-            font-size: 7.5pt;
+            font-size: 9pt;
             text-transform: uppercase;
             letter-spacing: 0.2pt;
             color: #555;
             font-weight: 700;
-            margin-bottom: 2pt;
+            margin-bottom: 3pt;
         }
 
         .sheet-footer .footer-value {
-            font-size: 8.5pt;
+            font-size: 10pt;
             font-weight: 600;
             color: #111;
         }
@@ -166,14 +183,14 @@
         .sheet-footer .sig-row {
             display: flex;
             justify-content: space-between;
-            margin-top: 8pt;
-            font-size: 8pt;
+            margin-top: 10pt;
+            font-size: 10pt;
             font-weight: 700;
         }
 
         .sheet-footer .sig-line {
             border-bottom: 1pt solid #666;
-            min-width: 50pt;
+            min-width: 80pt;
             display: inline-block;
         }
     }
@@ -420,7 +437,7 @@
                         <td>${subject.exam}</td>
                         <td><strong>${subject.total}</strong></td>
                         <td>${subject.grade}</td>
-                        <td>${student.average}</td>
+                        <td>${subject.average}</td>
                         <td class="pos-cell">${window.rms.toOrdinal(subject.position)}</td>
                     `;
                 }).join("");
