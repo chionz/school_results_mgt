@@ -352,6 +352,7 @@
 <section class="term-sheet" id="termSheetSection" style="display:none;">
     <div class="result-toolbar">
         <a href="/app/dashboard/classes/result" class="secondary-button">Back to class results</a>
+        <button type="button" class="secondary-button" id="exportExcelBtn">Export Excel</button>
         <button type="button" class="primary-button" onclick="window.print()">Print term sheet</button>
     </div>
 
@@ -463,6 +464,13 @@
             window.rms.toast(error.message, "error");
         }
     }
+
+    document.getElementById("exportExcelBtn").addEventListener("click", () => {
+        const classId = termClassSelect.value;
+        if (classId) {
+            window.location = `/api/scores/term-sheet-excel/${classId}`;
+        }
+    });
 
     termClassSelect.addEventListener("change", (event) => loadTermSheet(event.target.value));
     if (termClassSelect.value) {

@@ -1,4 +1,10 @@
+from io import BytesIO
+
 from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi.responses import StreamingResponse
+from openpyxl import Workbook
+from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
+from openpyxl.utils import get_column_letter
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -160,3 +166,160 @@ def remove_student_enrollment(
     db.delete(link)
     db.commit()
     return {"student_id": student_id, "subject_id": subject_id, "removed": True}
+
+
+def _build_term_sheet_workbook(data) -> bytes:
+    subjects = data.get("subjects", [])
+    students = data.get("students", [])
+
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "Term Score Sheet"
+
+    n_subject_cols = len(subjects) * 6
+    total_cols = 2 + n_subject_cols + 3
+    last_col_letter = get_column_letter(total_cols)
+
+    thin = Side(style="thin", color="999999")
+    border = Border(left=thin, right=thin, top=thin, bottom=thin)
+    header_fill = PatternFill("solid", fgColor="173047")
+    header_font = Font(bold=True, color="FFFFFF", size=10)
+    sub_header_fill = PatternFill("solid", fgColor="D9E2EC")
+    center = Alignment(horizontal="center", vertical="center", wrap_text=True)
+    left = Alignment(horizontal="left", vertical="center")
+
+    # Title rows
+    ws.merge_cells(f"A1:{last_col_letter}1")
+    ws["A1"] = "GOD KEEPS SECONDARY SCHOOL"
+    ws["A1"].font = Font(bold=True, size=16)
+    ws["A1"].alignment = center
+
+    ws.merge_cells(f"A2:{last_col_letter}2")
+    ws["A2"] = (
+        f"Termly Score Sheet  |  Class: {data.get('class_name', '')}  |  "
+        f"Session: 2026/2027  |  Term: 1st  |  Students: {data.get('student_count', len(students))}"
+    )
+    ws["A2"].font = Font(bold=True, size=11)
+    ws["A2"].alignment = center
+    ws.row_dimensions[1].height = 24
+    ws.row_dimensions[2].height = 18
+
+    # Group header row (row 3)
+    group_row = 3
+    sub_row = 4
+    ws.merge_cells(start_row=group_row, start_column=1, end_row=sub_row, end_column=1)
+    ws.merge_cells(start_row=group_row, start_column=2, end_row=sub_row, end_column=2)
+    for col, label in ((1, "Class no."), (2, "Student")):
+        cell = ws.cell(row=group_row, column=col, value=label)
+        cell.font = header_font
+        cell.fill = header_fill
+        cell.alignment = center
+        cell.border = border
+
+    sub_labels = ["T", "Exam", "Total", "Grade", "Avg", "Pos"]
+    col = 3
+    for subject in subjects:
+        ws.merge_cells(start_row=group_row, start_column=col, end_row=group_row, end_column=col + 5)
+        cell = ws.cell(row=group_row, column=col, value=subject.get("name", ""))
+        cell.font = header_font
+        cell.fill = header_fill
+        cell.alignment = center
+        cell.border = border
+        for offset, label in enumerate(sub_labels):
+            sub_cell = ws.cell(row=sub_row, column=col + offset, value=label)
+            sub_cell.font = Font(bold=True, size=9)
+            sub_cell.fill = sub_header_fill
+            sub_cell.alignment = center
+            sub_cell.border = border
+        col += 6
+
+    for label in ("Grand Total", "Overall Avg", "Overall Pos"):
+        ws.merge_cells(start_row=group_row, start_column=col, end_row=sub_row, end_column=col)
+        cell = ws.cell(row=group_row, column=col, value=label)
+        cell.font = header_font
+        cell.fill = header_fill
+        cell.alignment = center
+        cell.border = border
+        col += 1
+
+    ws.row_dimensions[group_row].height = 20
+    ws.row_dimensions[sub_row].height = 16
+
+    # Data rows
+    subject_by_id = {s["id"]: s for s in subjects}
+    row = sub_row + 1
+    for student in students:
+        ws.cell(row=row, column=1, value=student.get("class_number", "")).alignment = center
+        ws.cell(row=row, column=2, value=student.get("name", "")).alignment = left
+        student_subjects = {s["subject_id"]: s for s in student.get("subjects", [])}
+
+        col = 3
+        for subject in subjects:
+            sub = student_subjects.get(subject["id"])
+            offered = bool(sub and sub.get("offered", True))
+            if sub:
+                ws.cell(row=row, column=col, value=(sub.get("test1") or 0) + (sub.get("test2") or 0) + (sub.get("test3") or 0))
+                ws.cell(row=row, column=col + 1, value=sub.get("exam") or 0)
+                if offered:
+                    ws.cell(row=row, column=col + 2, value=sub.get("total"))
+                    ws.cell(row=row, column=col + 3, value=sub.get("grade"))
+                    ws.cell(row=row, column=col + 4, value=sub.get("average"))
+                    ws.cell(row=row, column=col + 5, value=sub.get("position"))
+            for offset in range(6):
+                c = ws.cell(row=row, column=col + offset)
+                c.alignment = center
+                c.border = border
+            col += 6
+
+        ws.cell(row=row, column=col, value=student.get("total"))
+        ws.cell(row=row, column=col + 1, value=student.get("average"))
+        ws.cell(row=row, column=col + 2, value=student.get("position"))
+        for offset in range(3):
+            c = ws.cell(row=row, column=col + offset)
+            c.alignment = center
+            c.border = border
+            c.font = Font(bold=True)
+
+        ws.cell(row=row, column=1).border = border
+        ws.cell(row=row, column=2).border = border
+        ws.row_dimensions[row].height = 16
+        row += 1
+
+    # Column widths
+    ws.column_dimensions["A"].width = 9
+    ws.column_dimensions["B"].width = 24
+    for c in range(3, total_cols + 1):
+        ws.column_dimensions[get_column_letter(c)].width = 8
+    for c in range(total_cols - 2, total_cols + 1):
+        ws.column_dimensions[get_column_letter(c)].width = 12
+
+    ws.freeze_panes = "C5"
+    ws.sheet_properties.pageSetUpPr.fitToPage = True
+    ws.page_setup.orientation = "landscape"
+    ws.page_setup.paperSize = 66  # A2
+    ws.page_setup.fitToWidth = 1
+    ws.page_setup.fitToHeight = 1
+    ws.print_title_rows = "1:4"
+
+    buffer = BytesIO()
+    wb.save(buffer)
+    return buffer.getvalue()
+
+
+@scoresrouter.get("/term-sheet-excel/{class_id}")
+def export_term_sheet_excel(
+    class_id: int,
+    db: Session = Depends(get_db),
+    current_user=Depends(get_current_user),
+):
+    data = score_service.get_class_results(db=db, class_id=class_id, current_user=current_user)
+    xlsx_bytes = _build_term_sheet_workbook(data)
+
+    class_name = (data.get("class_name") or "class").replace(" ", "_")
+    return StreamingResponse(
+        iter([xlsx_bytes]),
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={
+            "Content-Disposition": f'attachment; filename="{class_name}_term_sheet.xlsx"'
+        },
+    )
