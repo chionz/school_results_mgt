@@ -183,15 +183,19 @@ def _build_term_sheet_workbook(data) -> bytes:
     thin = Side(style="thin", color="999999")
     border = Border(left=thin, right=thin, top=thin, bottom=thin)
     header_fill = PatternFill("solid", fgColor="173047")
-    header_font = Font(bold=True, color="FFFFFF", size=10)
+    header_font = Font(bold=True, color="FFFFFF", size=13)
     sub_header_fill = PatternFill("solid", fgColor="D9E2EC")
+    sub_header_font = Font(bold=True, size=11)
+    data_font = Font(size=13)
+    data_font_bold = Font(bold=True, size=13)
     center = Alignment(horizontal="center", vertical="center", wrap_text=True)
+    center_nowrap = Alignment(horizontal="center", vertical="center")
     left = Alignment(horizontal="left", vertical="center")
 
     # Title rows
     ws.merge_cells(f"A1:{last_col_letter}1")
     ws["A1"] = "GOD KEEPS SECONDARY SCHOOL"
-    ws["A1"].font = Font(bold=True, size=16)
+    ws["A1"].font = Font(bold=True, size=32)
     ws["A1"].alignment = center
 
     ws.merge_cells(f"A2:{last_col_letter}2")
@@ -199,10 +203,10 @@ def _build_term_sheet_workbook(data) -> bytes:
         f"Termly Score Sheet  |  Class: {data.get('class_name', '')}  |  "
         f"Session: 2026/2027  |  Term: 1st  |  Students: {data.get('student_count', len(students))}"
     )
-    ws["A2"].font = Font(bold=True, size=11)
+    ws["A2"].font = Font(bold=True, size=20)
     ws["A2"].alignment = center
-    ws.row_dimensions[1].height = 24
-    ws.row_dimensions[2].height = 18
+    ws.row_dimensions[1].height = 67.5
+    ws.row_dimensions[2].height = 45
 
     # Group header row (row 3)
     group_row = 3
@@ -227,7 +231,7 @@ def _build_term_sheet_workbook(data) -> bytes:
         cell.border = border
         for offset, label in enumerate(sub_labels):
             sub_cell = ws.cell(row=sub_row, column=col + offset, value=label)
-            sub_cell.font = Font(bold=True, size=9)
+            sub_cell.font = sub_header_font
             sub_cell.fill = sub_header_fill
             sub_cell.alignment = center
             sub_cell.border = border
@@ -242,15 +246,21 @@ def _build_term_sheet_workbook(data) -> bytes:
         cell.border = border
         col += 1
 
-    ws.row_dimensions[group_row].height = 20
-    ws.row_dimensions[sub_row].height = 16
+    ws.row_dimensions[group_row].height = 60
+    ws.row_dimensions[sub_row].height = 41.25
 
     # Data rows
     subject_by_id = {s["id"]: s for s in subjects}
     row = sub_row + 1
     for student in students:
-        ws.cell(row=row, column=1, value=student.get("class_number", "")).alignment = center
-        ws.cell(row=row, column=2, value=student.get("name", "")).alignment = left
+        cell_no = ws.cell(row=row, column=1, value=student.get("class_number", ""))
+        cell_no.font = data_font
+        cell_no.alignment = center_nowrap
+        cell_no.border = border
+        cell_name = ws.cell(row=row, column=2, value=student.get("name", ""))
+        cell_name.font = data_font
+        cell_name.alignment = left
+        cell_name.border = border
         student_subjects = {s["subject_id"]: s for s in student.get("subjects", [])}
 
         col = 3
@@ -258,40 +268,41 @@ def _build_term_sheet_workbook(data) -> bytes:
             sub = student_subjects.get(subject["id"])
             offered = bool(sub and sub.get("offered", True))
             if sub:
-                ws.cell(row=row, column=col, value=(sub.get("test1") or 0) + (sub.get("test2") or 0) + (sub.get("test3") or 0))
-                ws.cell(row=row, column=col + 1, value=sub.get("exam") or 0)
-                if offered:
-                    ws.cell(row=row, column=col + 2, value=sub.get("total"))
-                    ws.cell(row=row, column=col + 3, value=sub.get("grade"))
-                    ws.cell(row=row, column=col + 4, value=sub.get("average"))
-                    ws.cell(row=row, column=col + 5, value=sub.get("position"))
-            for offset in range(6):
-                c = ws.cell(row=row, column=col + offset)
-                c.alignment = center
+                values = [
+                    (sub.get("test1") or 0) + (sub.get("test2") or 0) + (sub.get("test3") or 0),
+                    sub.get("exam") or 0,
+                    sub.get("total") if offered else None,
+                    sub.get("grade") if offered else None,
+                    sub.get("average") if offered else None,
+                    sub.get("position") if offered else None,
+                ]
+            else:
+                values = [None] * 6
+            for offset, value in enumerate(values):
+                c = ws.cell(row=row, column=col + offset, value=value)
+                c.font = data_font
+                c.alignment = center_nowrap
                 c.border = border
             col += 6
 
-        ws.cell(row=row, column=col, value=student.get("total"))
-        ws.cell(row=row, column=col + 1, value=student.get("average"))
-        ws.cell(row=row, column=col + 2, value=student.get("position"))
-        for offset in range(3):
-            c = ws.cell(row=row, column=col + offset)
-            c.alignment = center
+        summary_values = [student.get("total"), student.get("average"), student.get("position")]
+        for offset, value in enumerate(summary_values):
+            c = ws.cell(row=row, column=col + offset, value=value)
+            c.font = data_font_bold
+            c.alignment = center_nowrap
             c.border = border
-            c.font = Font(bold=True)
 
-        ws.cell(row=row, column=1).border = border
-        ws.cell(row=row, column=2).border = border
-        ws.row_dimensions[row].height = 16
+        ws.row_dimensions[row].height = 48
         row += 1
 
-    # Column widths
-    ws.column_dimensions["A"].width = 9
-    ws.column_dimensions["B"].width = 24
-    for c in range(3, total_cols + 1):
-        ws.column_dimensions[get_column_letter(c)].width = 8
+    # Column widths (converted from Gemini's px sizing: 1 unit ≈ 7px)
+    ws.column_dimensions["A"].width = 48 / 7  # 48px class no.
+    max_name_len = max((len(str(s.get("name") or "")) for s in students), default=10)
+    ws.column_dimensions["B"].width = max(18, max_name_len * 1.18 + 2)  # auto-fit names at 13pt
+    for c in range(3, total_cols - 2):
+        ws.column_dimensions[get_column_letter(c)].width = 44 / 7  # 44px score cols
     for c in range(total_cols - 2, total_cols + 1):
-        ws.column_dimensions[get_column_letter(c)].width = 12
+        ws.column_dimensions[get_column_letter(c)].width = 70 / 7  # 70px summary cols
 
     ws.freeze_panes = "C5"
     ws.sheet_properties.pageSetUpPr.fitToPage = True
